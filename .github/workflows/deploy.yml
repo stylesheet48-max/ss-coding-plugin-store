@@ -7,6 +7,7 @@ on:
   pull_request:
     branches:
       - '**'
+  workflow_dispatch:
 
 jobs:
   verify:
@@ -79,3 +80,76 @@ jobs:
             else
               touch tmp/restart.txt
             fi
+
+  verify_live:
+    name: Verify Live Production Endpoints
+    needs: deploy
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check live store API, OAuth redirect, App Links, and PWA endpoints
+        run: |
+          python3 - << 'PY'
+          import urllib.request, urllib.error, json
+
+          BASE = "${{ vars.STORE_BASE_URL || 'https://mahesh356.us.cc' }}".rstrip("/")
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  return None
+
+          def req(path, method="GET", body=None, headers=None, follow=True):
+              hdrs = dict(headers or {})
+              data = None
+              if body is not None:
+                  hdrs.setdefault("Content-Type", "application/json")
+                  data = json.dumps(body).encode()
+              opener = urllib.request.build_opener() if follow else urllib.request.build_opener(NoRedirect)
+              r = urllib.request.Request(BASE + path, data=data, headers=hdrs, method=method)
+              try:
+                  resp = opener.open(r, timeout=20)
+                  return resp.status, dict(resp.headers), resp.read(2500).decode("utf-8", errors="replace")
+              except urllib.error.HTTPError as e:
+                  return e.code, dict(e.headers), e.read(2500).decode("utf-8", errors="replace")
+
+          checks = [
+              ("GET /api/v1/health", req("/api/v1/health"), (200,)),
+              ("GET /api/v1/status", req("/api/v1/status"), (200,)),
+              ("GET /api/v1/plugins?page=1&limit=5&supported_editor=cm", req("/api/v1/plugins?page=1&limit=5&supported_editor=cm"), (200,)),
+              ("GET /api/v1/login (unauth)", req("/api/v1/login"), (401,)),
+              ("GET /api/v1/app/install-info/acode.ai.agent?appVersionCode=1011&editor=cm", req("/api/v1/app/install-info/acode.ai.agent?appVersionCode=1011&editor=cm"), (200, 404)),
+              ("POST /api/v1/plugins/check-updates", req("/api/v1/plugins/check-updates", method="POST", body={"plugins": [{"id": "acode.ai.agent", "version": "0.0.1"}]}), (200,)),
+              ("OPTIONS /api/v1/login (mahesh356.us.cc)", req("/api/v1/login", method="OPTIONS", headers={"Origin": "https://mahesh356.us.cc", "Access-Control-Request-Method": "GET"}), (200, 204)),
+              ("OPTIONS /api/v1/login (localhost)", req("/api/v1/login", method="OPTIONS", headers={"Origin": "http://localhost", "Access-Control-Request-Method": "GET"}), (200, 204)),
+              ("OPTIONS /api/v1/login (evil.example.com)", req("/api/v1/login", method="OPTIONS", headers={"Origin": "https://evil.example.com", "Access-Control-Request-Method": "GET"}), (200, 204, 403)),
+              ("GET /oauth/github?redirect=app", req("/oauth/github?redirect=app", follow=False), (302,)),
+              ("GET /.well-known/assetlinks.json", req("/.well-known/assetlinks.json"), (200,)),
+              ("GET /manifest.json", req("/manifest.json"), (200,)),
+              ("GET /sw.js", req("/sw.js"), (200,)),
+              ("GET /offline", req("/offline"), (200,)),
+              ("GET /download", req("/download"), (200,)),
+          ]
+
+          failures = []
+          for name, (code, hdrs, body), expected in checks:
+              interesting = {k: v for k, v in hdrs.items() if k.lower() in ("access-control-allow-origin", "access-control-allow-credentials", "location", "content-type")}
+              print(f"=== {name} -> HTTP {code} ===")
+              if interesting:
+                  print("Headers:", interesting)
+              print("Body:", body[:600].replace("\n", " "))
+              if code not in expected:
+                  failures.append(f"{name}: got {code}, expected {expected}")
+              if "evil.example.com" in name and interesting.get("Access-Control-Allow-Origin") == "https://evil.example.com":
+                  failures.append("Untrusted origin allowed in CORS!")
+              if "health" in name and code == 200:
+                  parsed = json.loads(body)
+                  if not parsed.get("ok") or parsed.get("database") != "connected":
+                      failures.append(f"Health degraded: {parsed}")
+              if "assetlinks" in name and code == 200:
+                  if "com.stylesheet.sscoding" not in body:
+                      failures.append("assetlinks.json missing com.stylesheet.sscoding")
+
+          if failures:
+              raise SystemExit("LIVE VERIFICATION FAILURES: " + "; ".join(failures))
+          print("ALL LIVE SMOKE CHECKS PASSED!")
+          PY
