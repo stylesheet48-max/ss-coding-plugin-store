@@ -11,23 +11,23 @@ const DEFAULT_LIFETIME = 30;
 const SCOPE_DOCS = {
   'plugin:publish': {
     title: 'Publish plugin updates',
-    guide: 'https://docs.acode.app/docs/getting-started/publish-from-ci',
+    guide: '/publish',
     endpoint: 'PUT /api/plugin',
     details:
       'Multipart upload with the zip in the plugin field and optional changelogs. Only works for the plugins chosen on the key. Updates to published plugins are scanned like website uploads; price changes need the website.',
     example: (origin) =>
-      [`curl --fail-with-body -X PUT ${origin}/api/plugin \\`, '  -H "Authorization: Bearer $ACODE_API_KEY" \\', '  -F "plugin=@plugin.zip"'].join(
+      [`curl --fail-with-body -X PUT ${origin}/api/plugin \\`, '  -H "Authorization: Bearer $SS_CODING_API_KEY" \\', '  -F "plugin=@plugin.zip"'].join(
         '\n',
       ),
   },
   'plugin:create': {
     title: 'Submit new plugins',
-    guide: 'https://docs.acode.app/docs/getting-started/publish-from-ci',
+    guide: '/publish',
     endpoint: 'POST /api/plugin',
     details:
       'Multipart upload with the zip in the plugin field. New plugins wait for admin review like website submissions, and paid plugins must be submitted from the website. If the key can also publish updates, the new plugin is added to it.',
     example: (origin) =>
-      [`curl --fail-with-body -X POST ${origin}/api/plugin \\`, '  -H "Authorization: Bearer $ACODE_API_KEY" \\', '  -F "plugin=@plugin.zip"'].join(
+      [`curl --fail-with-body -X POST ${origin}/api/plugin \\`, '  -H "Authorization: Bearer $SS_CODING_API_KEY" \\', '  -F "plugin=@plugin.zip"'].join(
         '\n',
       ),
   },

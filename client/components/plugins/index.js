@@ -85,7 +85,11 @@ export default async function Plugins({ user, orderBy, status, name, editor, own
     try {
       params.set('page', nextPage);
       const res = await fetch(`/api/plugin?${params}`);
-      const { isAdmin, id: userId } = (await getLoggedInUser()) || {};
+      const { isAdmin, id: userId } = (await getLoggedInUser().catch(() => null)) || {};
+      if (!res.ok) {
+        const errPayload = await res.json().catch(() => ({}));
+        throw new Error(errPayload.error || `Unable to load plugins (HTTP ${res.status})`);
+      }
       const plugins = await res.json();
       if (plugins.error) throw new Error(plugins.error);
 
@@ -151,8 +155,8 @@ function Plugin({
   return (
     <a href={`/plugin/${id}`} className='plugin google-anno-skip'>
       <EditorType type={editorType} />
-      {Boolean(price) &&
-        (owned ? (
+      {Boolean(price) ? (
+        owned ? (
           <span className='badge owned'>
             <span className='icon check_circle' />
             Owned
@@ -162,7 +166,10 @@ function Plugin({
             {currencySymbol}
             {price}
           </span>
-        ))}
+        )
+      ) : (
+        <span className='badge free'>Free</span>
+      )}
       <img className='plugin-icon' src={`/plugin-icon/${id}`} alt='' width='120' height='120' loading='lazy' decoding='async' />
       <div className='plugin-info'>
         <h2 style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{name}</h2>

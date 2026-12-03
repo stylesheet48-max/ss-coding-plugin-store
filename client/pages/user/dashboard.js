@@ -311,8 +311,8 @@ function EmptyState({ isSelf }) {
             <span className='icon publish' />
             Publish plugin
           </a>
-          <a className='action' href='https://docs.acode.app' target='_blank' rel='noopener'>
-            Read the docs
+          <a className='action' href='/faqs'>
+            Marketplace FAQs
           </a>
         </div>
       )}

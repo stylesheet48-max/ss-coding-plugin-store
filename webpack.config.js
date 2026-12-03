@@ -5,6 +5,24 @@ const TerserPlugin = require('terser-webpack-plugin');
 const { EnvironmentPlugin, IgnorePlugin } = require('webpack');
 const CompressPublicAssets = require('./dev/compressPublicAssets.cjs');
 
+class EmitServiceWorkerPlugin {
+  apply(compiler) {
+    compiler.hooks.thisCompilation.tap('EmitServiceWorkerPlugin', (compilation) => {
+      compilation.hooks.processAssets.tap(
+        { name: 'EmitServiceWorkerPlugin', stage: compiler.webpack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL },
+        () => {
+          const swPath = path.resolve(__dirname, 'client/res/sw.js');
+          if (fs.existsSync(swPath)) {
+            const buildVersion = `ss-coding-store-${compilation.hash || Date.now()}`;
+            const source = fs.readFileSync(swPath, 'utf8').replaceAll('__SSC_SW_VERSION__', buildVersion);
+            compilation.emitAsset('sw.js', new compiler.webpack.sources.RawSource(source));
+          }
+        },
+      );
+    });
+  }
+}
+
 const PUBLIC = path.resolve(__dirname, 'public');
 // Extracted CSS modules are concatenated. A Sass BOM in the middle of that
 // stylesheet invalidates the next rule (including the icon @font-face).
@@ -99,6 +117,7 @@ module.exports = (_env, options) => {
       main: './client/main.js',
       consent: './client/consent.js',
     },
+    plugins: [...common.plugins, new EmitServiceWorkerPlugin()],
     module: {
       rules,
     },

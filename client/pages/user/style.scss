@@ -1,13 +1,13 @@
 #user {
   --dash-radius: 16px;
-  --dash-surface: var(--page-surface, rgba(255, 255, 255, 0.035));
-  --dash-line: var(--page-line, rgba(255, 255, 255, 0.08));
-  --dash-muted: var(--page-muted, rgba(241, 242, 244, 0.64));
-  --dash-faint: var(--page-faint, rgba(241, 242, 244, 0.4));
-  --dash-text: var(--page-text, #f1f2f4);
-  --dash-accent: var(--page-accent, #3499fe);
-  --dash-good: #22c55e;
-  --dash-bad: #f87171;
+  --dash-surface: var(--ss-surface, rgba(255, 255, 255, 0.78));
+  --dash-line: var(--page-line, rgba(148, 163, 184, 0.28));
+  --dash-muted: var(--page-muted, #475569);
+  --dash-faint: var(--page-faint, #64748b);
+  --dash-text: var(--page-text, #0f172a);
+  --dash-accent: var(--page-accent, #2563eb);
+  --dash-good: #059669;
+  --dash-bad: #dc2626;
 
   max-width: 1080px;
 

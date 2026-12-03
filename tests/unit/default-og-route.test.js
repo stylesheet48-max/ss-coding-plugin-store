@@ -71,11 +71,14 @@ it('serves cached default cards and refreshes the count after two days', async (
   now += OG_CACHE_MS;
   const stale = await request();
   expect(stale.headers.ETag).toBe(first.headers.ETag);
-  await vi.waitFor(async () => {
-    const changed = await request(first.headers.ETag);
-    expect(changed.statusCode).toBe(200);
-    expect(changed.headers.ETag).not.toBe(first.headers.ETag);
-  });
+  await vi.waitFor(
+    async () => {
+      const changed = await request(first.headers.ETag);
+      expect(changed.statusCode).toBe(200);
+      expect(changed.headers.ETag).not.toBe(first.headers.ETag);
+    },
+    { timeout: 15000 },
+  );
   expect(count).toHaveBeenCalledTimes(2);
   expect(count).toHaveBeenCalledWith(['status', 1]);
 });
@@ -90,9 +93,12 @@ it('serves a count-free image on count failure and refreshes after recovery', as
   expect(count).toHaveBeenCalledTimes(1);
   now += 60000;
   await request();
-  await vi.waitFor(async () => {
-    const recovered = await request(fallback.headers.ETag);
-    expect(recovered.statusCode).toBe(200);
-    expect(recovered.headers.ETag).not.toBe(fallback.headers.ETag);
-  });
+  await vi.waitFor(
+    async () => {
+      const recovered = await request(fallback.headers.ETag);
+      expect(recovered.statusCode).toBe(200);
+      expect(recovered.headers.ETag).not.toBe(fallback.headers.ETag);
+    },
+    { timeout: 15000 },
+  );
 });

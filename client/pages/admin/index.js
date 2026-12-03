@@ -19,6 +19,7 @@ import { since } from 'lib/relativeTime';
 import moment from 'moment';
 import { getPaymentMethodType, PAYMENT_METHOD_LABELS } from '../../../shared/paymentMethods';
 import EarningsHolds from './earningsHolds';
+import ImportStudio from './importStudio';
 import Verification from './verification';
 
 export default async function Admin({ queries = {} }) {
@@ -61,7 +62,7 @@ export default async function Admin({ queries = {} }) {
           {
             id: 'settings',
             icon: 'settings',
-            description: 'Manage Acode Pro pricing and the minimum developer payout.',
+            description: 'Manage SS Coding Pro pricing and the minimum developer payout.',
             label: 'Settings',
             content: <AppSettings />,
           },
@@ -113,6 +114,13 @@ export default async function Admin({ queries = {} }) {
             description: 'Review and manage published plugins.',
             label: 'Plugins',
             content: <Plugins signal={lifecycle.signal} />,
+          },
+          {
+            id: 'import-studio',
+            icon: 'publish',
+            description: 'Discover, import, inspect licenses, convert to SS Coding, and approve plugins for publishing.',
+            label: 'Acode Import Studio',
+            content: <ImportStudio signal={lifecycle.signal} />,
           },
           {
             id: 'updates',

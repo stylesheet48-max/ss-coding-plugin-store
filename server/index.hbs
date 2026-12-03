@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
   {{#if homePoster}}
   <link rel="preload" as="image" imagesrcset="{{homePoster}}" imagesizes="(max-width: 1168px) calc(100vw - 48px), 1120px" fetchpriority="high" />
@@ -19,10 +19,14 @@
   <link rel="icon" href="/favicon-16x16.png" type="image/png" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" type="image/png" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="SS Coding" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   {{#if appStoreBanner}}
   <meta name="apple-itunes-app" content="app-id={{app_store_app_id}}" />
   {{/if}}
-  <meta name="theme-color" content="#101421" />
+  <meta name="theme-color" content="#2563eb" />
   <title>{{title}}</title>
 
   <!-- Primary meta tags -->
@@ -49,7 +53,7 @@
 
   <!-- Twitter Card meta tags -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:site" content="@foxbiz_io" />
+  <meta name="twitter:site" content="@sscoding" />
   <meta name="twitter:title" content="{{title}}" />
   <meta name="twitter:description" content="{{description}}" />
   <meta name="twitter:image" content="{{image_url}}" />

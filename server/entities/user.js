@@ -77,14 +77,18 @@ class User extends Entity {
     // This runs before additive migrations, so avoid projecting new columns here.
     const admin = await this.count([this.EMAIL, process.env.ADMIN_EMAIL]);
     if (!admin) {
-      this.insert(
+      const cols = [
         [this.ROLE, 'admin'],
         [this.NAME, process.env.ADMIN_NAME],
         [this.EMAIL, process.env.ADMIN_EMAIL],
         [this.GITHUB, process.env.ADMIN_GITHUB],
         [this.WEBSITE, process.env.ADMIN_WEBSITE],
         [this.PASSWORD, encryptPassword(process.env.ADMIN_PASSWORD)],
-      );
+      ];
+      if (process.env.ADMIN_GITHUB_ID) {
+        cols.push([this.GITHUB_ID, process.env.ADMIN_GITHUB_ID], [this.PRIMARY_AUTH, 'github']);
+      }
+      this.insert(...cols);
     }
   }
 

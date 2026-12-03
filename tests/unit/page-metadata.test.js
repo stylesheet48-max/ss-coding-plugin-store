@@ -63,12 +63,12 @@ describe('route metadata', () => {
     vi.stubGlobal('document', documentRef);
     vi.stubGlobal('window', { location: { origin, pathname: path } });
     applyErrorMetadata(path, 'Question not found');
-    expect(documentRef.title).toBe('Question not found - Acode');
+    expect(documentRef.title).toBe('Question not found - SS Coding');
     expect(content(documentRef, 'meta[name="description"]')).toBe('Question not found');
     expect(content(documentRef, 'meta[name="robots"]')).toBe('noindex, follow');
     expect(documentRef.querySelector('link[rel="canonical"]').getAttribute('href')).toBe(origin + path);
     applyErrorMetadata('/plugin/older', 'Unable to load plugin');
-    expect(documentRef.title).toBe('Question not found - Acode');
+    expect(documentRef.title).toBe('Question not found - SS Coding');
   });
 
   it('uses a reached plugin milestone across plugins page metadata', () => {
@@ -77,9 +77,9 @@ describe('route metadata', () => {
 
     applyPageMetadata(metadata, documentRef);
 
-    expect(metadata.title).toBe('Acode Plugins - 100+ Community Extensions');
+    expect(metadata.title).toBe('SS Coding Plugins — 100+ Community Extensions');
     expect(metadata.description).toBe(
-      'Browse 100+ community plugins for Acode. Find language support, themes, AI assistants, build tools, and more.',
+      'Browse 100+ community plugins for SS Coding. Find language support, themes, AI assistants, build tools, and more.',
     );
     expect(content(documentRef, 'meta[property="og:title"]')).toBe(metadata.title);
     expect(content(documentRef, 'meta[name="twitter:description"]')).toBe(metadata.description);
@@ -95,14 +95,14 @@ describe('route metadata', () => {
     [6_789, '5K+'],
     [12_345, '10K+'],
   ])('formats plugin count %i as the reached %s milestone', (count, milestone) => {
-    expect(resolveRouteMetadata('/plugins', origin, count).title).toBe(`Acode Plugins - ${milestone} Community Extensions`);
+    expect(resolveRouteMetadata('/plugins', origin, count).title).toBe(`SS Coding Plugins — ${milestone} Community Extensions`);
   });
 
   it.each([undefined, -1, 1.5, Number.NaN, '287'])('uses count-free plugins metadata for invalid count %s', (count) => {
     const metadata = resolveRouteMetadata('/plugins', origin, count);
 
-    expect(metadata.title).toBe('Acode Plugins - Community Extensions');
-    expect(metadata.description).toBe('Browse community plugins for Acode. Find language support, themes, AI assistants, build tools, and more.');
+    expect(metadata.title).toBe('SS Coding Plugins — Community Extensions');
+    expect(metadata.description).toBe('Browse community plugins for SS Coding. Find language support, themes, AI assistants, build tools, and more.');
     expect(`${metadata.title} ${metadata.description}`).not.toMatch(/250\+|\{\{count\}\}/);
   });
 
@@ -156,7 +156,7 @@ describe('route metadata', () => {
 
   it('resolves plugin sections without carrying the section into the canonical URL', () => {
     const metadata = resolveRouteMetadata('/plugin/example.plugin/comments', origin);
-    expect(metadata.title).toBe('Acode Plugin - Acode');
+    expect(metadata.title).toBe('SS Coding Plugin - SS Coding');
     expect(metadata.canonicalUrl).toBe('https://acode.app/plugin/example.plugin');
     expect(metadata.imageUrl).toBe('https://acode.app/og/default.png');
   });
@@ -185,7 +185,7 @@ describe('route metadata', () => {
     );
 
     applyPageMetadata(pluginMetadata, documentRef);
-    expect(documentRef.title).toBe('Example Plugin - Acode Plugin');
+    expect(documentRef.title).toBe('Example Plugin - SS Coding Plugin');
     expect(pluginMetadata.robots).toBe('index, follow');
     expect(content(documentRef, 'meta[property="og:image"]')).toContain('/og/plugin/example.plugin.png?v=1.2.3&r=5');
     expect(content(documentRef, 'meta[name="twitter:card"]')).toBe('summary_large_image');
@@ -213,8 +213,8 @@ describe('route metadata', () => {
     expect(applyProfileMetadata(user, request)).toBe(true);
 
     expect(metadata).toMatchObject({
-      title: 'Ajit Kumar - Acode',
-      description: "View Ajit Kumar's profile and published plugins on Acode.",
+      title: 'Ajit Kumar - SS Coding',
+      description: "View Ajit Kumar's profile and published plugins on SS Coding Plugin Store.",
       robots: 'index, follow',
       canonicalUrl: 'https://acode.app/profile/1',
       imageUrl: 'https://acode.app/og/default.png',
@@ -312,7 +312,7 @@ describe('route metadata', () => {
       version: '2.0.0',
     };
     const clientDescription = resolvePluginMetadata(plugin, origin).description;
-    const serverDescription = createPluginDescription(plugin.description, `${plugin.name} is a plugin for Acode.`);
+    const serverDescription = createPluginDescription(plugin.description, `${plugin.name} is a plugin for SS Coding.`);
 
     expect(clientDescription).toBe(serverDescription);
     expect(clientDescription.length).toBeLessThanOrEqual(MAX_PLUGIN_DESCRIPTION_LENGTH);
@@ -321,13 +321,13 @@ describe('route metadata', () => {
   });
 
   it.each([
-    ['short descriptions', 'A small plugin for Acode.', 'A small plugin for Acode.'],
-    ['empty descriptions', '', 'Example Plugin is a plugin for Acode.'],
+    ['short descriptions', 'A small plugin for SS Coding.', 'A small plugin for SS Coding.'],
+    ['empty descriptions', '', 'Example Plugin is a plugin for SS Coding.'],
   ])('preserves %s consistently', (_case, description, expected) => {
     const plugin = { id: 'example.plugin', name: 'Example Plugin', description, version: '1.0.0' };
 
     expect(resolvePluginMetadata(plugin, origin).description).toBe(expected);
-    expect(createPluginDescription(description, `${plugin.name} is a plugin for Acode.`)).toBe(expected);
+    expect(createPluginDescription(description, `${plugin.name} is a plugin for SS Coding.`)).toBe(expected);
   });
 
   it('sets complete image metadata', () => {
@@ -338,6 +338,6 @@ describe('route metadata', () => {
     expect(content(documentRef, 'meta[property="og:image:type"]')).toBe('image/png');
     expect(content(documentRef, 'meta[property="og:image:width"]')).toBe('1200');
     expect(content(documentRef, 'meta[property="og:image:height"]')).toBe('630');
-    expect(content(documentRef, 'meta[name="twitter:image:alt"]')).toContain('Acode');
+    expect(content(documentRef, 'meta[name="twitter:image:alt"]')).toContain('SS Coding');
   });
 });

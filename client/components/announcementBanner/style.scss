@@ -1,7 +1,7 @@
 .announcement-banner {
   position: sticky; top: 0; z-index: 100; box-sizing: border-box; height: 40px; width: 100%; overflow: hidden;
   display: flex; justify-content: center; align-items: center; padding: 0 44px 0 16px;
-  background: #16181e; border-bottom: 1px solid rgba(255,255,255,.08);
+  background: rgba(238, 244, 252, 0.92); border-bottom: 1px solid var(--ss-border);
   &[data-visible='true'] + header { top: 40px; }
   &.hidden { display: none; }
   &__content { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 1200px; min-width: 0; color: inherit; text-decoration: none; }
@@ -17,10 +17,10 @@
   }
   &__logo { width: 24px; height: 24px; object-fit: contain; border-radius: 5px; flex-shrink: 0; }
   &__text { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
-  &__title { font-size: .8rem; font-weight: 600; color: #eee; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  &__subtitle { font-size: .8rem; color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  &__cta { flex-shrink: 0; font-size: .75rem; padding: 4px 10px; border: 1px solid #555; border-radius: 5px; color: #eee; }
-  &__close { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); width: 28px; height: 28px; margin: 0; padding: 0; border: 0; border-radius: 5px; background: transparent; color: #ccc; cursor: pointer; }
+  &__title { font-size: .8rem; font-weight: 600; color: var(--page-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  &__subtitle { font-size: .8rem; color: var(--page-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  &__cta { flex-shrink: 0; font-size: .75rem; padding: 4px 10px; border: 1px solid var(--ss-border); border-radius: 6px; color: var(--ss-accent); font-weight: 600; }
+  &__close { position: absolute; top: 50%; right: 8px; transform: translateY(-50%); width: 28px; height: 28px; margin: 0; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--page-muted); cursor: pointer; }
   &__close::before, &__close::after { content: ''; position: absolute; top: 50%; left: 50%; width: 12px; height: 1.5px; background: currentColor; transform: translate(-50%, -50%) rotate(45deg); }
   &__close::after { transform: translate(-50%, -50%) rotate(-45deg); }
   a:focus-visible, button:focus-visible { outline: 2px solid #90b4ff; outline-offset: 2px; }

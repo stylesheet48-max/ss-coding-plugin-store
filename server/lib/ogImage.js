@@ -104,7 +104,7 @@ function warnAsset(asset, error) {
 }
 
 function logoMarkup(x, y, height, opacity = 1) {
-  return acodeLogo(x, y, (height * 543) / 409, height, opacity);
+  return acodeLogo(x, y, height, height, opacity);
 }
 
 function svgDocument(content, defs = '') {
@@ -112,7 +112,7 @@ function svgDocument(content, defs = '') {
 }
 
 /**
- * Near-black canvas lit by soft, blurred beams of Acode blue, finished with a faint grain.
+ * Light-blue canvas lit by soft, blurred beams of SS Coding blue and cyan.
  * `beams` are [x, y, width, height, angle, color, opacity] tuples before blurring.
  */
 async function atmosphere(beams) {
@@ -137,11 +137,11 @@ async function atmosphere(beams) {
 function brandLockup(centerX, y, size) {
   // Approximate wordmark width for a bold sans at this size; the pair is centered as one unit.
   const logoHeight = size * 0.9;
-  const logoWidth = (logoHeight * 543) / 409;
-  const wordWidth = size * 3.05;
+  const logoWidth = logoHeight;
+  const wordWidth = size * 5.2;
   const gap = size * 0.32;
   const left = centerX - (logoWidth + gap + wordWidth) / 2;
-  return `${logoMarkup(left, y, logoHeight)}${text('Acode', {
+  return `${logoMarkup(left, y, logoHeight)}${text('SS Coding', {
     x: Math.round(left + logoWidth + gap),
     y: Math.round(y + logoHeight * 0.86),
     size,
@@ -154,7 +154,7 @@ function brandLockup(centerX, y, size) {
 async function renderDefaultOgImage(pluginCount) {
   const countLabel = formatMilestoneCount(pluginCount);
   const pluginLabel = countLabel === null ? null : `${countLabel} ${pluginCount === 1 ? 'plugin' : 'plugins'}`;
-  const subline = ['Open-source code editor for Android and iOS', pluginLabel].filter(Boolean).join('  ·  ');
+  const subline = ['Official Plugin Store for SS Coding Android IDE', pluginLabel].filter(Boolean).join('  ·  ');
   return getCached(`default:${subline}`, async () => {
     const background = await atmosphere([
       [700, -260, 180, 900, 38, COLORS.accent, 0.55],
@@ -242,9 +242,9 @@ function initials(name) {
 function footerMark() {
   const size = 26;
   const logoHeight = 27;
-  const logoWidth = (logoHeight * 543) / 409;
-  const wordLeft = Math.round(WIDTH - 60 - estimateWidth('Acode', size, -0.3) * 1.04);
-  return `${logoMarkup(wordLeft - 10 - logoWidth, 548, logoHeight)}${text('Acode', {
+  const logoWidth = logoHeight;
+  const wordLeft = Math.round(WIDTH - 60 - estimateWidth('SS Coding', size, -0.3) * 1.04);
+  return `${logoMarkup(wordLeft - 10 - logoWidth, 548, logoHeight)}${text('SS Coding', {
     x: wordLeft,
     y: 571,
     size,
@@ -286,7 +286,7 @@ function createPluginOgSvg({ name, author, version, downloads = 0, rating = null
   const titleSize = TITLE_SIZES.find((size) => estimateWidth(withoutEmoji(name), size, TITLE_TRACKING) <= TITLE_MAX_WIDTH) ?? TITLE_SIZES.at(-1);
   const title = fitWidth(name, TITLE_MAX_WIDTH, titleSize, TITLE_TRACKING);
   // Leave room for the Acode mark on the right of the footer.
-  const authorName = fitWidth(author || 'Acode community', 640, 26);
+  const authorName = fitWidth(author || 'SS Coding community', 640, 26);
   const tileLeft = (WIDTH - TILE) / 2;
   const total = Number(downloads);
   const downloadLabel = (Number.isSafeInteger(total) && total >= 0 ? total : 0).toLocaleString('en-US');
@@ -376,7 +376,7 @@ function storeSlots() {
 /** Share card for the plugin store: a headline over a shelf of the most popular plugin icons. */
 async function renderPluginsOgImage({ iconPaths = [] } = {}) {
   // Evergreen text stays consistent with live page metadata throughout the image TTL.
-  const subline = 'Extend Acode with community plugins';
+  const subline = 'Extend SS Coding with community plugins';
   const icons = iconPaths.filter(Boolean);
   return getCached(`plugins:${subline}:${icons.join('|')}`, async () => {
     const background = await atmosphere([

@@ -52,7 +52,7 @@ export default function PrivacyPolicy() {
       <p>
         At our website/application, we value your privacy and understand the importance of providing you with control over your personal information.
         If you have any concerns regarding the data that we collect from you, including device ID, we offer you the right to request for the deletion
-        of such data. You can do this by emailing us at <a href='mailto:contact@acode.app'>contact@acode.app</a>. Upon receiving your request, we will
+        of such data. You can do this by emailing us at <a href='mailto:support@stylesheet.dev'>support@stylesheet.dev</a>. Upon receiving your request, we will
         make sure to delete the relevant data within a reasonable time frame, in accordance with applicable laws and regulations. Please note that
         certain data may be exempt from such requests, such as data necessary for legal compliance, fraud prevention, or to ensure the security of our
         website/application. We will notify you if any of these exemptions apply to your request.

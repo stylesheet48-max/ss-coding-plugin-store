@@ -1,8 +1,8 @@
 /* eslint-disable no-console */
-require('dotenv').config();
+const path = require('node:path');
+require('dotenv').config({ path: path.resolve(__dirname, '../.env') });
 
 const fs = require('node:fs');
-const path = require('node:path');
 const express = require('express');
 const cookieParser = require('cookie-parser');
 const fileUpload = require('express-fileupload');
@@ -46,7 +46,22 @@ const app = express();
 
 const PORT = process.env.PORT || 3000;
 
-const ALLOWED_ORIGINS = new Set(['https://localhost', 'https://acode.app', 'acode://localhost']);
+const ALLOWED_ORIGINS = new Set([
+  'https://localhost',
+  'http://localhost',
+  'https://acode.app',
+  'https://sscoding.app',
+  'https://www.sscoding.app',
+  'https://mahesh356.us.cc',
+  'https://www.mahesh356.us.cc',
+  'acode://localhost',
+  'sscoding://localhost',
+  getPublicOrigin(),
+  ...String(process.env.ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean),
+]);
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 const LEGACY_NATIVE_CSRF_EXEMPT_PATHS = new Set(['/api/plugin/order', '/api/plugin/refund', '/api/sponsor', '/api/login']);
 const PLUGIN_ICONS = path.resolve(__dirname, '../data/icons');
@@ -108,8 +123,9 @@ async function main() {
     const origin = _req.headers.origin;
     if (ALLOWED_ORIGINS.has(origin)) {
       res.header('Access-Control-Allow-Origin', origin);
+      res.header('Vary', 'Origin');
       res.header('Access-Control-Allow-Credentials', 'true');
-      res.header('Access-Control-Allow-Headers', 'Content-Type, x-auth-token, X-Requested-With');
+      res.header('Access-Control-Allow-Headers', 'Content-Type, x-auth-token, Authorization, X-Requested-With');
       res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
     }
     if (_req.method === 'OPTIONS') {
@@ -172,7 +188,7 @@ async function main() {
 
   app.use(cookieParser());
   app.get(['/', '/index.html'], storeRedirect);
-  app.get('/docs/run-python', (_req, res) => res.redirect(301, 'https://docs.acode.app/tutorials/python-language-server'));
+  app.get('/docs/run-python', (_req, res) => res.redirect(302, '/faqs'));
   app.get(['/login', '/register'], redirectSignedIn);
   app.use(
     fileUpload({
@@ -196,17 +212,23 @@ async function main() {
 
   app.get('/sitemap.xml', (_req, res) => {
     res.setHeader('Content-Type', 'application/xml');
-    res.sendFile('sitemap.xml', { root: process.cwd() });
+    const content = fs.readFileSync(path.resolve(__dirname, '../sitemap.xml'), 'utf8');
+    const targetOrigin = PUBLIC_ORIGIN.startsWith('https://') ? PUBLIC_ORIGIN : null;
+    res.send(targetOrigin ? content.replaceAll('https://mahesh356.us.cc', targetOrigin) : content);
   });
 
   app.get('/robots.txt', (_req, res) => {
     res.setHeader('Content-Type', 'text/plain');
-    res.sendFile('robots.txt', { root: process.cwd() });
+    const content = fs.readFileSync(path.resolve(__dirname, '../robots.txt'), 'utf8');
+    const targetOrigin = PUBLIC_ORIGIN.startsWith('https://') ? PUBLIC_ORIGIN : null;
+    res.send(targetOrigin ? content.replaceAll('https://mahesh356.us.cc', targetOrigin) : content);
   });
 
   app.get('/llms.txt', (_req, res) => {
     res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
-    res.sendFile('llms.txt', { root: process.cwd() });
+    const content = fs.readFileSync(path.resolve(__dirname, '../llms.txt'), 'utf8');
+    const targetOrigin = PUBLIC_ORIGIN.startsWith('https://') ? PUBLIC_ORIGIN : null;
+    res.send(targetOrigin ? content.replaceAll('https://mahesh356.us.cc', targetOrigin) : content);
   });
 
   app.use('/og', ogImageLimiter);
@@ -254,6 +276,11 @@ async function main() {
     ),
   );
 
+  app.use('/api/v1', require('./apis/v1'));
+  app.use('/api/v1/*path', (_req, res) => {
+    res.status(404).send({ ok: false, error: 'API v1 endpoint not found' });
+  });
+
   app.use('/api', apis);
   app.use('/api/*path', (_req, res) => {
     res.status(404).send({ error: 'Not found' });
@@ -262,16 +289,46 @@ async function main() {
   app.use('/oauth', oauth);
 
   app.get('/.well-known/assetlinks.json', (_req, res) => {
+    const packageName = process.env.ANDROID_APP_PACKAGE || 'com.stylesheet.sscoding';
+    const fingerprints = String(process.env.ANDROID_APP_SHA256_FINGERPRINTS || '')
+      .split(',')
+      .map((fp) => fp.trim().toUpperCase())
+      .filter(Boolean);
+
+    res.set('Cache-Control', 'public, max-age=300');
     res.send([
       {
         relation: ['delegate_permission/common.handle_all_urls'],
         target: {
           namespace: 'android_app',
-          package_name: 'com.foxdebug.acodefree',
-          sha256_cert_fingerprints: ['12:66:9B:CA:68:91:87:C3:2A:49:ED:9B:5B:06:3A:06:0E:5B:67:75:34:50:4F:46:DC:DA:A0:AF:71:90:CB:93'],
+          package_name: packageName,
+          sha256_cert_fingerprints: fingerprints,
         },
       },
     ]);
+  });
+
+  app.get('/sw.js', (_req, res) => {
+    const swFile = resolveFileIn(PUBLIC_DIR, 'sw.js');
+    if (!swFile) {
+      res.status(404).type('application/javascript').send('// Service worker not built yet');
+      return;
+    }
+    res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('Service-Worker-Allowed', '/');
+    res.sendFile(swFile);
+  });
+
+  app.get('/offline', (_req, res) => {
+    const offlineFile = resolveFileIn(PUBLIC_DIR, 'offline.html');
+    if (offlineFile) {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-cache');
+      res.sendFile(offlineFile);
+      return;
+    }
+    res.status(200).type('text/html').send('<!doctype html><title>Offline — SS Coding Plugin Store</title><h1>Offline</h1><p>Reconnect to browse and install plugins.</p>');
   });
 
   app.get('/.well-known/apple-developer-merchantid-domain-association', (_req, res) => {
@@ -312,6 +369,7 @@ async function main() {
   app.get('/sponsor/image/:filename', sponsorImageLimiter, sendSponsorImage());
 
   app.get('/manifest.json', (_req, res) => {
+    res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
     res.sendFile(path.resolve(__dirname, './manifest.json'));
   });
 
@@ -364,7 +422,7 @@ async function main() {
 
       const canonicalPath = `/plugin/${plugin.id}`;
       const iconPath = `/plugin-icon/${encodeURIComponent(plugin.id)}`;
-      const pageDesc = createPluginDescription(plugin.description, `${plugin.name} is a plugin for Acode.`);
+      const pageDesc = createPluginDescription(plugin.description, `${plugin.name} is a plugin for SS Coding.`);
       const imagePath = approved
         ? `/og/plugin/${encodeURIComponent(plugin.id)}.png?v=${encodeURIComponent(pluginReleaseToken(plugin))}&r=${pluginRevision}`
         : defaultOg.image_path;
@@ -373,11 +431,11 @@ async function main() {
       res.send(
         renderIndexTemplate({
           ...createMetadataContext(defaultOg, { canonicalPath, imagePath, origin: PUBLIC_ORIGIN }),
-          title: `${plugin.name} - Acode Plugin`,
+          title: `${plugin.name} - SS Coding Plugin`,
           preload_image: approved ? iconPath : undefined,
           description: pageDesc,
-          image_alt: `${plugin.name} plugin for Acode`,
-          site_name: 'Acode',
+          image_alt: `${plugin.name} plugin for SS Coding`,
+          site_name: 'SS Coding',
           robots: approved ? 'index, follow' : 'noindex, follow',
           detail: approved && {
             icon: iconPath,

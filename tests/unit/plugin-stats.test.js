@@ -137,10 +137,10 @@ it.each(['/api/plugin-stats', '/API/Plugin-Stats'])('allows conditional-read pre
 });
 
 it.each([
-  ['downloads', 'Acode Downloads: 12,345'],
-  ['rating', 'Acode Rating: 96%'],
-  ['version', 'Acode Version: v1.2.3'],
-  ['updated', 'Acode Updated: 2026-11-18'],
+  ['downloads', 'SS Coding Downloads: 12,345'],
+  ['rating', 'SS Coding Rating: 96%'],
+  ['version', 'SS Coding Version: v1.2.3'],
+  ['updated', 'SS Coding Updated: 2026-11-18'],
 ])('serves a valid accessible SVG for %s', async (metric, title) => {
   const response = await fetch(`${base}/${metric}.svg`);
   expect(response.status).toBe(200);
@@ -170,7 +170,7 @@ it('escapes stored text so a version cannot inject SVG elements or attributes', 
   const response = await fetch(`${base}/version.svg`);
   const dom = new JSDOM(await response.text(), { contentType: 'image/svg+xml' });
   expect(dom.window.document.querySelector('script')).toBeNull();
-  expect(dom.window.document.querySelector('title').textContent).toBe('Acode Version: v<script>&"\'');
+  expect(dom.window.document.querySelector('title').textContent).toBe('SS Coding Version: v<script>&"\'');
   dom.window.close();
 });
 
@@ -198,7 +198,7 @@ it('renders every badge with a self-contained logo and no filesystem or inline I
   });
   const markup = [...badges.METRICS].map((metric) => module.exports.pluginBadge(module.exports.publicStats(fixture), metric)).join('');
   const dom = new JSDOM(markup);
-  expect(dom.window.document.querySelectorAll('svg[viewBox="685 334 543 409"]')).toHaveLength(4);
+  expect(dom.window.document.querySelectorAll('svg[viewBox="10 10 88 80"]')).toHaveLength(4);
   expect(dom.window.document.querySelector('[id], image, use, style, script')).toBeNull();
   for (const text of dom.window.document.querySelectorAll('text')) {
     expect(text.getAttribute('lengthAdjust')).toBe('spacingAndGlyphs');
@@ -210,7 +210,7 @@ it('renders every badge with a self-contained logo and no filesystem or inline I
 it.each(['rating.SVG', 'Rating.svg', 'RATING.SVG'])('accepts case-insensitive metric %s', async (suffix) => {
   const response = await fetch(`${base}/${suffix}`);
   expect(response.status).toBe(200);
-  expect(await response.text()).toContain('Acode Rating: 96%');
+  expect(await response.text()).toContain('SS Coding Rating: 96%');
 });
 
 it('renders missing ratings as unrated', () => {
@@ -281,6 +281,7 @@ it.each(['getPublicStats', 'getPublicOgData'])('requires approved status and bin
   vm.runInNewContext(fs.readFileSync(filename, 'utf8'), {
     module,
     require(name) {
+      if (name === '../lib/publicMetadata') return { getPublicOrigin: () => 'https://example.test' };
       if (name !== './entity') throw new Error(`Unmocked import: ${name}`);
       return Entity;
     },

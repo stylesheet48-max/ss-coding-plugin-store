@@ -66,6 +66,8 @@ export default async function Plugin({ id: pluginId, section = 'description', ca
     package_updated_at: updatedAt,
     author_verified: authorVerified,
     supported_editor: supportedEditor,
+    sha256,
+    min_version_code: minVersionCode,
   } = plugin;
 
   if (window.location.pathname === pathname) applyPluginMetadata(plugin);
@@ -83,7 +85,7 @@ export default async function Plugin({ id: pluginId, section = 'description', ca
     <div className='comments' on:reviewdeleted={updateReviewSummary}>
       <p className='review-status' role='status' aria-live='polite' aria-atomic='true' />
       <div ref={commentListRef} className='list' />
-      <p className='review-help'>Write a review in the Acode app.</p>
+      <p className='review-help'>Write a review in the SS Coding app.</p>
     </div>
   );
   const $description = (
@@ -98,9 +100,16 @@ export default async function Plugin({ id: pluginId, section = 'description', ca
   const $orders = <Order />;
   const shouldShowOrders = user && (user.id === userId || user.isAdmin) && !!plugin.price;
   const canSeeScans = Boolean(user && (user.id === userId || user.isAdmin));
+  const origin = window.location.origin;
+  const metaUrl = `${origin}/api/v1/plugin/${encodeURIComponent(id)}`;
+  const downloadUrl = `${origin}/api/v1/plugin/download/${encodeURIComponent(id)}`;
+  const installDeepLink = `sscoding://plugin/install?id=${encodeURIComponent(id)}&meta=${encodeURIComponent(metaUrl)}&source=${encodeURIComponent(downloadUrl)}`;
+  const isAndroidBrowser = typeof navigator !== 'undefined' && /Android/i.test(navigator.userAgent || '');
+  const fallbackDownloadUrl = `${origin}/download?plugin=${encodeURIComponent(id)}`;
+  const androidIntentLink = `intent://plugin/install?id=${encodeURIComponent(id)}&meta=${encodeURIComponent(metaUrl)}&source=${encodeURIComponent(downloadUrl)}#Intent;scheme=sscoding;package=com.stylesheet.sscoding;S.browser_fallback_url=${encodeURIComponent(fallbackDownloadUrl)};end`;
+  const handoffNoticeRef = Ref();
+  let handoffTimer = null;
 
-  const canInstall =
-    /android|iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   let userOwnsPlugin = false;
   let purchaseInfo = null;
 
@@ -130,6 +139,48 @@ export default async function Plugin({ id: pluginId, section = 'description', ca
     renderOrders(ordersList, pluginId);
   }
 
+  const canDownloadZip = !price || userOwnsPlugin || Boolean(user?.isAdmin);
+
+  function triggerAppInstall() {
+    clearTimeout(handoffTimer);
+    if (handoffNoticeRef.el) {
+      handoffNoticeRef.el.hidden = false;
+      handoffNoticeRef.el.dataset.state = 'launching';
+      handoffNoticeRef.el.querySelector('.handoff-message').textContent = 'Opening SS Coding Android IDE…';
+    }
+
+    const cancelFallback = () => {
+      if (document.hidden) {
+        clearTimeout(handoffTimer);
+        window.removeEventListener('blur', cancelFallback);
+        document.removeEventListener('visibilitychange', cancelFallback);
+      }
+    };
+
+    window.addEventListener('blur', cancelFallback, { once: true });
+    document.addEventListener('visibilitychange', cancelFallback);
+
+    try {
+      window.location.href = isAndroidBrowser ? androidIntentLink : installDeepLink;
+    } catch {
+      try {
+        window.location.href = installDeepLink;
+      } catch {
+        // Fall through to inline fallback helper
+      }
+    }
+
+    handoffTimer = setTimeout(() => {
+      document.removeEventListener('visibilitychange', cancelFallback);
+      if (!handoffNoticeRef.el || document.hidden) return;
+      handoffNoticeRef.el.hidden = false;
+      handoffNoticeRef.el.dataset.state = 'fallback';
+      handoffNoticeRef.el.querySelector('.handoff-message').textContent = isAndroidBrowser
+        ? "SS Coding Android app didn't open automatically. Install SS Coding for Android first, or download the .zip package and install it via SS Coding → Settings → Plugins → + → Local."
+        : "This button launches the SS Coding Android IDE (sscoding://). Open this page on your Android device or download the .zip package below.";
+    }, 1400);
+  }
+
   function PurchaseSection() {
     if (userOwnsPlugin) {
       const refundHandler = async (e) => {
@@ -147,7 +198,7 @@ export default async function Plugin({ id: pluginId, section = 'description', ca
           const data = await res.json();
           if (data.success) {
             if (callback === 'app') {
-              window.location = `acode://plugin/uninstall/${id}`;
+              window.location = `sscoding://plugin/uninstall/${id}`;
             } else {
               window.location.reload();
             }
@@ -238,7 +289,7 @@ export default async function Plugin({ id: pluginId, section = 'description', ca
             pluginId={id}
             onPurchaseComplete={() => {
               if (callback === 'app') {
-                window.location = `acode://plugin/purchased/${id}`;
+                window.location = `sscoding://plugin/purchased/${id}`;
               } else {
                 window.location.reload();
               }
@@ -271,71 +322,116 @@ export default async function Plugin({ id: pluginId, section = 'description', ca
 
   return (
     <section ref={pluginSectionRef} id='plugin' className={user?.isAdmin && status_text ? 'has-status-actions' : ''}>
-      <div className='row plugin-head google-anno-skip'>
-        <div className='plugin-logo'>
-          <img src={`/plugin-icon/${id}`} alt={name} attr-fetchpriority='high' />
-          {canInstall && (
-            <button type='button' onclick={() => window.open(`acode://plugin/install/${pluginId}`)}>
-              <span className='icon download' /> Install
-            </button>
-          )}
-        </div>
-        <div className='info-container'>
-          <div className='plugin-title'>
-            <strong>{name}</strong>
-            <PluginStatus status={status_text} id={id} name={name} style='page' />
+      <div className='plugin-head-card google-anno-skip'>
+        <div className='plugin-head'>
+          <div className='plugin-logo'>
+            <img src={`/plugin-icon/${id}`} alt={name} attr-fetchpriority='high' />
           </div>
-          {updatedAt && <small>Updated {since(updatedAt)}</small>}
-          <div className='info'>
-            {supportedEditor && <EditorType type={supportedEditor} className='chip' />}
-            <span className='chip'>v {version}</span>
-            {+downloads ? (
-              <div className='chip'>
-                <span className='icon download' />
-                <span>{downloads.toLocaleString()}</span>
+          <div className='info-container'>
+            <div className='plugin-title'>
+              <h1>{name}</h1>
+              <PluginStatus status={status_text} id={id} name={name} style='page' />
+            </div>
+            <div className='plugin-subtitle'>
+              <span className='plugin-id-label'>{id}</span>
+              {updatedAt && <small> · Updated {since(updatedAt)}</small>}
+            </div>
+            <div className='info'>
+              {supportedEditor && <EditorType type={supportedEditor} className='chip' />}
+              <span className='chip'>v{version}</span>
+              {+downloads ? (
+                <div className='chip'>
+                  <span className='icon download' />
+                  <span>{downloads.toLocaleString()}</span>
+                </div>
+              ) : (
+                <div className='chip'>
+                  <span style={{ color: 'var(--ss-accent)', fontWeight: 600 }}>New</span>
+                </div>
+              )}
+              {license && license.toLowerCase() !== 'unknown' && (
+                <div className='chip'>
+                  <span className='icon certificate' />
+                  <span>{license}</span>
+                </div>
+              )}
+              {Number(minVersionCode) > 0 && (
+                <span className='chip' title={`Requires SS Coding versionCode >= ${minVersionCode}`}>
+                  Min Build {minVersionCode}
+                </span>
+              )}
+              {sha256 && (
+                <span className='chip' title={`Package SHA-256: ${sha256}`}>
+                  SHA-256 {sha256.slice(0, 8)}
+                </span>
+              )}
+              {votesUp + votesDown > 0 && (
+                <div
+                  className='chip'
+                  onclick={() => {
+                    const btn = pluginSectionRef.get('[data-tab="comments"]');
+                    if (btn) btn.click();
+                  }}
+                >
+                  <span className='icon thumb_up' />
+                  <span ref={ratingRef}>{calcRating(votesUp, downVotesSafe(votesDown))}</span>
+                </div>
+              )}
+            </div>
+            <div className='info'>
+              <span className='chip'>
+                <a href={`/profile/${userId}`}>{author}</a>&nbsp;{!!authorVerified && <span className='icon verified' />}
+              </span>
+              {repositoryUrl && (
+                <a className='chip' href={repositoryUrl} target='_blank' rel='noopener noreferrer nofollow'>
+                  Repository
+                </a>
+              )}
+            </div>
+
+            <div className='plugin-cta-bar'>
+              <button type='button' className='btn-install-app' onclick={triggerAppInstall}>
+                <span className='icon extension' />
+                <span>Install in SS Coding</span>
+              </button>
+              {canDownloadZip ? (
+                <a className='btn-download-zip' href={downloadUrl} download={`${id}-${version || 'latest'}.zip`}>
+                  <span className='icon download' />
+                  <span>Download ZIP</span>
+                </a>
+              ) : (
+                <a className='btn-download-zip' href={user ? '#purchase-card' : `/login?redirect=/plugin/${encodeURIComponent(pluginId)}`}>
+                  <span className='icon shopping_cart' />
+                  <span>{user ? 'Purchase to Download' : 'Sign in to Purchase'}</span>
+                </a>
+              )}
+            </div>
+
+            <div ref={handoffNoticeRef} className='plugin-handoff-notice' hidden>
+              <p className='handoff-message' />
+              <div className='handoff-actions'>
+                <a href='/download' className='handoff-link'>
+                  Get SS Coding App
+                </a>
+                {canDownloadZip && (
+                  <a href={downloadUrl} download={`${id}-${version || 'latest'}.zip`} className='handoff-link'>
+                    Download ZIP Package
+                  </a>
+                )}
+                <button type='button' className='handoff-retry' onclick={triggerAppInstall}>
+                  Try sscoding:// again
+                </button>
               </div>
-            ) : (
-              <div className='chip'>
-                <span style={{ color: 'gold' }}>New</span>
-              </div>
-            )}
-            {license && license.toLowerCase() !== 'unknown' && (
-              <div className='chip'>
-                <span className='icon certificate' />
-                <span>{license}</span>
-              </div>
-            )}
-            {votesUp + votesDown > 0 && (
-              <div
-                className='chip'
-                onclick={() => {
-                  const btn = pluginSectionRef.get('[data-tab="comments"]');
-                  if (btn) btn.click();
-                }}
-              >
-                <img src='/thumbs-up.gif' alt='thumbs up' />
-                <span ref={ratingRef}>{calcRating(votesUp, votesDown)}</span>
-              </div>
-            )}
-          </div>
-          <div className='info'>
-            <span className='chip'>
-              <a href={`/profile/${userId}`}>{author}</a>&nbsp;{!!authorVerified && <span className='icon verified' />}
-            </span>
-            {repositoryUrl && (
-              <a className='chip' href={repositoryUrl} rel='noopener noreferrer nofollow'>
-                repository
-              </a>
-            )}
+            </div>
           </div>
         </div>
       </div>
       {Boolean(process.env.RAZORPAY_ENABLED && price) && (
-        <div className='plugin-head'>
+        <div id='purchase-card' className='plugin-head'>
           <PurchaseSection />
           <div className='website-purchase-info'>
             <span className='icon info' />
-            Purchases made via website are supported in Acode v1.12.0 and above.
+            Purchases made via website are synced cleanly with your SS Coding account.
           </div>
         </div>
       )}
@@ -462,6 +558,10 @@ async function renderOrders(ref, pluginId, year, month) {
   }
 }
 
+function downVotesSafe(value) {
+  return Number(value) || 0;
+}
+
 function reviewTabLabel(count) {
   return `${count} ${count === 1 ? 'Review' : 'Reviews'}`;
 }
@@ -532,7 +632,7 @@ function Comment({
   const createTime = moment.utc(updatedAt || null, ['YYYY-MM-DD HH:mm:ss', moment.ISO_8601], true).local();
   const args = [id, pluginAuthor, pluginUserId, user];
   const userIsPluginAuthor = user && pluginUserId === user?.id;
-  const reviewerName = name?.trim() || 'Acode user';
+  const reviewerName = name?.trim() || 'SS Coding user';
   const createDuration = createTime.fromNow();
 
   if (userIsPluginAuthor) {

@@ -1,12 +1,12 @@
 {
   "name": "acode-app",
   "version": "1.0.1",
-  "description": "Acode official website",
-  "main": "index.js",
+  "description": "SS Coding Plugin Store website and API",
+  "main": "app.js",
   "author": "Ajit Kumar",
   "license": "MIT",
   "engines": {
-    "node": "^24.11.0 || >=26.0.0"
+    "node": ">=20.0.0"
   },
   "devDependencies": {
     "@babel/core": "^8.0.7",

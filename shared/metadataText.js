@@ -38,7 +38,7 @@ function truncateMetadataText(value, maxLength = PLUGIN_DESCRIPTION_MAX_LENGTH) 
   return `${candidate.slice(0, boundary).trimEnd()}…`;
 }
 
-function createPluginMetadataDescription(markdown, fallback = 'Explore this plugin for Acode.') {
+function createPluginMetadataDescription(markdown, fallback = 'Explore this plugin for SS Coding.') {
   const normalizedDescription = normalizeMetadataText(markdown);
   const normalizedFallback = normalizeMetadataText(fallback);
   return truncateMetadataText(normalizedDescription || normalizedFallback);
@@ -54,10 +54,10 @@ function pluginReleaseToken(plugin) {
  * @returns {{ title: string, description: string, robots: string }}
  */
 function createProfileMetadata(user) {
-  const normalizedName = normalizeMetadataText(user?.name) || 'Acode User';
+  const normalizedName = normalizeMetadataText(user?.name) || 'SS Coding Developer';
   return {
-    title: `${normalizedName} - Acode`,
-    description: `View ${normalizedName}'s profile and published plugins on Acode.`,
+    title: `${normalizedName} - SS Coding`,
+    description: `View ${normalizedName}'s profile and published plugins on SS Coding Plugin Store.`,
     robots: user?.role === 'deleted' ? 'noindex, follow' : 'index, follow',
   };
 }

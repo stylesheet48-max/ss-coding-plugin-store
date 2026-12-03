@@ -1,6 +1,17 @@
 {
-  "short_name": "Acode",
-  "name": "Acode - A Powerful Code Editor for Android",
+  "id": "/",
+  "short_name": "SS Coding",
+  "name": "SS Coding Plugin Store",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#eef4fc",
+  "theme_color": "#2563eb",
+  "description": "Official SS Coding Plugin Store — browse, search, download, and install plugins directly into the SS Coding Android IDE.",
+  "lang": "en",
+  "categories": ["developer", "utilities", "productivity"],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "/apple-touch-icon.png",
@@ -8,19 +19,41 @@
       "type": "image/png"
     },
     {
+      "src": "/logo-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "/logo-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     },
     {
       "src": "/logo.svg",
+      "sizes": "any",
       "type": "image/svg+xml"
     }
   ],
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#313131",
-  "theme_color": "#313131",
-  "description": "Acode is a powerful code editor for Android. It supports 50+ languages and comes with code completion, syntax highlighting, code snippets, code refactoring, and many other features.",
-  "lang": "en"
+  "shortcuts": [
+    {
+      "name": "Browse Plugins",
+      "short_name": "Plugins",
+      "url": "/plugins",
+      "icons": [{ "src": "/logo-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Developer Profile",
+      "short_name": "Profile",
+      "url": "/profile",
+      "icons": [{ "src": "/logo-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
 }

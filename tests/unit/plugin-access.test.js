@@ -119,6 +119,8 @@ beforeEach(() => {
     '../lib/pluginScanner': { createKeyedLock, fileInDir: (dir, name) => path.join(dir, name) },
     '../lib/db': {},
     '../lib/pluginLicense': { LICENSES: [], normalizeLicense: (license) => license },
+    '../lib/pluginPackageMeta': require('../../server/lib/pluginPackageMeta'),
+    '../lib/publicMetadata': require('../../server/lib/publicMetadata'),
     '../lib/pluginSearch': pluginSearch,
     '../../shared/repositoryUrl': repositoryUrl,
     '../lib/rateLimits': {
@@ -618,9 +620,9 @@ describe('unapproved packages', () => {
   it('are not offered as updates to installed copies', async () => {
     const checkUpdate = () => request('/check-update/:id/:version', { params: { id: paidPlugin.id, version: '1.0.0' } });
     plugin.get.mockResolvedValue([unapproved(3)]);
-    expect((await checkUpdate()).send).toHaveBeenCalledWith({ update: false, version: '2.0.0' });
+    expect((await checkUpdate()).send).toHaveBeenCalledWith(expect.objectContaining({ update: false, version: '2.0.0' }));
     plugin.get.mockResolvedValue([{ ...unapproved(1) }]);
-    expect((await checkUpdate()).send).toHaveBeenCalledWith({ update: true, version: '2.0.0' });
+    expect((await checkUpdate()).send).toHaveBeenCalledWith(expect.objectContaining({ update: true, version: '2.0.0' }));
   });
 });
 

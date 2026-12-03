@@ -9,8 +9,8 @@ const DEFAULT_IMAGE_PATH = '/og/default.png';
 const PLUGINS_IMAGE_PATH = '/og/plugins.png';
 const IMAGE_WIDTH = 1200;
 const IMAGE_HEIGHT = 630;
-const SITE_NAME = 'Acode';
-const TWITTER_SITE = '@foxbiz_io';
+const SITE_NAME = 'SS Coding';
+const TWITTER_SITE = '@sscoding';
 const PLUGINS_PATH = '/plugins';
 const INDEX_ROBOTS = 'index, follow';
 const NOINDEX_ROBOTS = 'noindex, follow';
@@ -84,14 +84,14 @@ export function resolveRouteMetadata(pathname, origin = window.location.origin, 
     title = namedRoute.title.replace(/\{\{count\}\}/g, count);
     description = namedRoute.description.replace(/\{\{count\}\}/g, count);
   } else if (pluginMatch) {
-    title = 'Acode Plugin - Acode';
-    description = 'Explore this plugin for Acode, the extensible code editor for Android and iOS.';
+    title = 'SS Coding Plugin - SS Coding';
+    description = 'Explore this plugin for SS Coding, the extensible Android code editor.';
     canonicalPath = `/plugin/${pluginMatch[1]}`;
   } else {
     const lastSegment = path.split('/').filter(Boolean).at(-1);
-    const pageName = lastSegment ? pathToTitle(lastSegment) : 'Acode';
-    title = lastSegment ? `${pageName} - Acode` : metadataConfig.fallback.title;
-    description = lastSegment ? `${pageName} on Acode, the extensible code editor for Android and iOS.` : metadataConfig.fallback.description;
+    const pageName = lastSegment ? pathToTitle(lastSegment) : 'SS Coding';
+    title = lastSegment ? `${pageName} - SS Coding` : metadataConfig.fallback.title;
+    description = lastSegment ? `${pageName} on SS Coding Plugin Store.` : metadataConfig.fallback.description;
   }
 
   return {
@@ -103,7 +103,7 @@ export function resolveRouteMetadata(pathname, origin = window.location.origin, 
     imageWidth: IMAGE_WIDTH,
     imageHeight: IMAGE_HEIGHT,
     imageType: 'image/png',
-    imageAlt: path === PLUGINS_PATH ? 'Acode plugins' : 'Acode - code editor for Android, iPhone, and iPad',
+    imageAlt: path === PLUGINS_PATH ? 'SS Coding plugins' : 'SS Coding Plugin Store — Extensions for SS Coding IDE',
     siteName: SITE_NAME,
     type: 'website',
   };
@@ -118,10 +118,10 @@ export function resolveRouteMetadata(pathname, origin = window.location.origin, 
 export function resolvePluginMetadata(plugin, origin = window.location.origin) {
   const id = String(plugin.id);
   const version = encodeURIComponent(pluginReleaseToken(plugin));
-  const description = createPluginMetadataDescription(plugin.description, `${plugin.name} is a plugin for Acode.`);
+  const description = createPluginMetadataDescription(plugin.description, `${plugin.name} is a plugin for SS Coding.`);
 
   return {
-    title: `${plugin.name} - Acode Plugin`,
+    title: `${plugin.name} - SS Coding Plugin`,
     description,
     robots: plugin.status == null || plugin.status === 1 ? INDEX_ROBOTS : NOINDEX_ROBOTS,
     canonicalUrl: absoluteUrl(`/plugin/${encodeURIComponent(id)}`, origin),
@@ -129,7 +129,7 @@ export function resolvePluginMetadata(plugin, origin = window.location.origin) {
     imageWidth: IMAGE_WIDTH,
     imageHeight: IMAGE_HEIGHT,
     imageType: 'image/png',
-    imageAlt: `${plugin.name} plugin for Acode`,
+    imageAlt: `${plugin.name} plugin for SS Coding`,
     siteName: SITE_NAME,
     type: 'website',
   };
@@ -236,7 +236,7 @@ export async function applyRouteMetadata(pathname = window.location.pathname) {
 
 export function applyErrorMetadata(pathname, message) {
   if (normalizePath(window.location.pathname) !== normalizePath(pathname)) return;
-  applyPageMetadata({ ...resolveRouteMetadata(pathname), title: `${message} - Acode`, description: message, robots: NOINDEX_ROBOTS });
+  applyPageMetadata({ ...resolveRouteMetadata(pathname), title: `${message} - SS Coding`, description: message, robots: NOINDEX_ROBOTS });
 }
 
 export function applyPluginMetadata(plugin) {

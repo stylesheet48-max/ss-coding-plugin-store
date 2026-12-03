@@ -66,7 +66,7 @@ function rewritePublicUrl(value, publicOrigin) {
 
 function detailError(heading, parentPath, parentLabel) {
   return {
-    title: `${heading} - Acode`,
+    title: `${heading} - SS Coding`,
     description: heading,
     robots: 'noindex, follow',
     detail: { heading, parentPath, parentLabel },

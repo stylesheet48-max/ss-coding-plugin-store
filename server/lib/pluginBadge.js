@@ -54,7 +54,7 @@ function renderBadge(label, value, color = '#007ec6') {
   const valueIconSpace = icon ? 20 : 0;
   const right = [...message].length * 7 + 12 + valueIconSpace;
   const width = left + right;
-  const title = escapeXml(`Acode ${displayLabel}: ${message}`);
+  const title = escapeXml(`SS Coding ${displayLabel}: ${message}`);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="20" role="img" aria-label="${title}">
   <title>${title}</title>
   <rect width="${width}" height="20" rx="3" fill="#555"/>

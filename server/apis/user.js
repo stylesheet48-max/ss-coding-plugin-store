@@ -606,53 +606,8 @@ route.post('/payment-method', async (req, res) => {
   }
 });
 
-route.post('/', emailCodeCheckLimiter, rejectSignedIn, async (req, res) => {
-  const { name, email, password, otp: sentOtp } = req.body;
-
-  if (!name) {
-    res.status(400).send({ error: 'Missing name' });
-    return;
-  }
-
-  if (!email) {
-    res.status(400).send({ error: 'Missing email' });
-    return;
-  }
-
-  if (!password) {
-    res.status(400).send({ error: 'Missing password' });
-    return;
-  }
-
-  if (!isValidPassword(password)) {
-    res.status(400).send({ error: 'Invalid password' });
-    return;
-  }
-
-  if (!sentOtp) {
-    res.status(400).send({ error: 'Missing OTP' });
-    return;
-  }
-
-  const row = await User.get([User.EMAIL, email]);
-
-  if (row.length) {
-    res.status(400).send({ error: 'User already exists' });
-    return;
-  }
-
-  try {
-    if (!consumeEmailCode(email, 'signup', sentOtp)) {
-      res.status(400).send({ error: 'Invalid or expired OTP' });
-      return;
-    }
-
-    await User.insert([User.NAME, name], [User.EMAIL, email], [User.PASSWORD, encryptPassword(password)], [User.PRIMARY_AUTH, 'email']);
-
-    res.send({ message: 'User created' });
-  } catch (error) {
-    res.status(500).send(error.message);
-  }
+route.post('/', emailCodeCheckLimiter, rejectSignedIn, async (_req, res) => {
+  res.status(410).send({ error: 'Email registration is disabled. Sign in with GitHub to create your account.' });
 });
 
 route.put('/threshold', async (_req, res) => {

@@ -53,7 +53,7 @@ function verifiedCategory() {
 }
 
 function faqMetadata(faq) {
-  return { title: `${faq.q} - Acode FAQ`, description: truncateMetadataText(normalizeMetadataText(faq.a)) };
+  return { title: `${faq.q} - SS Coding FAQ`, description: truncateMetadataText(normalizeMetadataText(faq.a)) };
 }
 
 module.exports = { hashString, verifiedCategory, faqMetadata };

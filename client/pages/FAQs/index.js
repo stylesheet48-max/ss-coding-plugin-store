@@ -144,18 +144,12 @@ export default async function FAQs({ initialDetail, mode, oldQ, a, qHash, oldCat
       <aside className='faq-help'>
         <div>
           <h2>Still stuck?</h2>
-          <p>Ask the community or reach us directly.</p>
+          <p>Reach out to SS Coding support or explore developer resources.</p>
         </div>
         <nav>
-          <a href='https://discord.gg/vVxVWYUAWD' target='_blank' rel='noreferrer'>
-            Discord
-          </a>
-          <a href='https://t.me/foxdebug_acode' target='_blank' rel='noreferrer'>
-            Telegram
-          </a>
-          <a href='https://github.com/acode-foundation/acode/issues' target='_blank' rel='noreferrer'>
-            GitHub issues
-          </a>
+          <a href='/plugins'>Browse Plugins</a>
+          <a href='/publish'>Publish Plugin</a>
+          <a href='mailto:support@stylesheet.dev'>Email Support</a>
           <a href='/contact'>Contact us</a>
         </nav>
       </aside>

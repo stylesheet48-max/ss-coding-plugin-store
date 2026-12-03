@@ -13,4 +13,4 @@ Disallow: /api
 Disallow: /admin
 Disallow: /become-sponsor
 
-Sitemap: https://acode.app/sitemap.xml
+Sitemap: https://mahesh356.us.cc/sitemap.xml

@@ -67,11 +67,11 @@ export default async function User({ userId }) {
   const isDeveloper = Boolean(stats && (stats.totals.plugins > 0 || stats.totals.lifetimeEarnings > 0 || stats.totals.lifetimeEarnings === null));
   const params = new URLSearchParams(window.location.search);
   const linked = params.get('linked');
-  const linkedLabel = { github: 'GitHub', google: 'Google', apple: 'Apple' }[linked];
+  const linkedLabel = { github: 'GitHub' }[linked];
   if (isSelf && typeof linkedLabel === 'string' && user[`${linked}_id`]) {
     alert(
       `${linkedLabel} account linked`,
-      `You can now sign in to Acode with ${linkedLabel}.`,
+      `You can now sign in to SS Coding with ${linkedLabel}.`,
       () => {
         const url = new URL(window.location.href);
         url.searchParams.delete('linked');

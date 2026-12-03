@@ -1,7 +1,7 @@
 @mixin input-active($labelTop) {
   transform: translateY($labelTop) scale(0.8) !important;
-  background-color: #1c1f27 !important;
-  color: var(--page-muted, rgba(241, 242, 244, 0.64)) !important;
+  background-color: #ffffff !important;
+  color: var(--ss-accent) !important;
 }
 
 .custom-input:not(.radio):not(.checkbox) {
@@ -11,26 +11,24 @@
   margin: 10px 0;
   z-index: 0;
   font-size: 14px;
-  background-color: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--page-line, rgba(255, 255, 255, 0.08));
+  background-color: var(--ss-surface-elevated);
+  border: 1px solid var(--page-line);
   border-radius: 10px;
   box-sizing: border-box;
 
   &.drop-effect {
-    border: solid 2px var(--primary-color);
-    outline: solid 1px white;
+    border: solid 2px var(--ss-accent);
+    outline: solid 1px var(--ss-accent-cyan);
   }
 
   &:focus-within {
-    border-color: var(--page-accent, #3499fe);
-    box-shadow: 0 0 0 1px var(--page-accent, #3499fe);
+    border-color: var(--page-accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
   }
 
-  // The global `input:not([type=checkbox]):not(...)` rule outranks the plain
-  // `input` selector below and would draw a second box inside the wrapper.
   input:not([type='checkbox']):not([type='radio']):not([type='file']) {
     box-sizing: border-box;
-    padding: 0 10px;
+    padding: 0 12px;
     border: none;
     border-radius: inherit;
     background: transparent;
@@ -47,15 +45,15 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    left: 0;
-    padding: 5px 10px;
-    color: var(--page-muted, rgba(241, 242, 244, 0.64));
+    left: 4px;
+    padding: 4px 8px;
+    color: var(--page-faint);
     z-index: 1;
     transition: all 0.2s ease-in-out;
     display: block;
     height: 15px;
     margin: auto;
-    border-radius: 4px;
+    border-radius: 6px;
   }
 
   input[type='number']::-webkit-inner-spin-button,
@@ -65,7 +63,6 @@
   }
 
   input:not([type='file']) {
-
     &:not(:placeholder-shown),
     &:focus {
       &+.label {
@@ -81,11 +78,11 @@
 
   textarea,
   input {
-    height: 40px;
+    height: 42px;
     width: 100%;
     z-index: -1;
     margin: 0;
-    color: #fff;
+    color: var(--page-text);
     background: transparent;
     border: none;
     box-shadow: none;
@@ -93,7 +90,6 @@
 
     &[type='file'] {
       opacity: 0;
-
       height: 120px;
     }
 
@@ -107,7 +103,7 @@
     }
 
     &:focus::placeholder {
-      color: var(--page-muted, rgba(241, 242, 244, 0.64)) !important;
+      color: var(--page-faint) !important;
       opacity: 1 !important;
     }
   }

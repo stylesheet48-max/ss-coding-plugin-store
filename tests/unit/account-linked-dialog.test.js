@@ -26,16 +26,12 @@ beforeEach(() => {
   history = { state: { retained: true }, replaceState: vi.fn() };
 });
 
-it.each([
-  ['apple', 'Apple'],
-  ['github', 'GitHub'],
-  ['google', 'Google'],
-])('shows the correct %s label and logo and clears only the link feedback', async (provider, label) => {
+it.each([['github', 'GitHub']])('shows the correct %s label and logo and clears only the link feedback', async (provider, label) => {
   location.search = `?linked=${provider}&tab=owned`;
   await profile()({});
   expect(alert).toHaveBeenCalledExactlyOnceWith(
     `${label} account linked`,
-    `You can now sign in to Acode with ${label}.`,
+    `You can now sign in to SS Coding with ${label}.`,
     expect.any(Function),
     false,
     { icon: provider, variant: 'success' },
@@ -44,8 +40,8 @@ it.each([
   expect(history.replaceState).toHaveBeenCalledExactlyOnceWith(history.state, '', '/profile?tab=owned#account');
 });
 
-it('does not invent Google success for unknown providers', async () => {
-  for (const provider of ['unknown', 'constructor', '__proto__']) {
+it('does not invent success dialogs for disabled or unknown providers', async () => {
+  for (const provider of ['apple', 'google', 'unknown', 'constructor', '__proto__']) {
     location.search = `?linked=${provider}`;
     await profile()({});
   }
@@ -53,9 +49,9 @@ it('does not invent Google success for unknown providers', async () => {
 });
 
 it('does not show success for an unlinked account or someone else’s profile', async () => {
-  user.apple_id = false;
+  user.github_id = false;
   await profile()({});
-  user.apple_id = true;
+  user.github_id = true;
   await profile()({ userId: 8 });
   expect(alert).not.toHaveBeenCalled();
 });

@@ -4,6 +4,7 @@ node_modules
 public
 !client/res/fonts/public/
 data
+workspace
 .DS_Store
 change_phase*.md
 plan

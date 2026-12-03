@@ -1,95 +1,27 @@
 import './style.scss';
-import AjaxForm from 'components/ajaxForm';
-import Input from 'components/input';
-import SendOtp from 'components/sendOtp';
-import Reactive from 'html-tag-js/reactive';
-import Ref from 'html-tag-js/ref';
-import background from 'lib/background';
-import { getLoggedInUser, loadingEnd, loadingStart, withRedirect } from 'lib/helpers';
+import { getLoggedInUser } from 'lib/helpers';
 import Router from 'lib/Router';
 
-export default async function changePassword({ mode, redirect }) {
-  const errorText = Reactive('');
-  const successText = Reactive('');
-  const canvas = Ref();
-
-  let title = 'Change password';
-  let email = '';
-
+export default async function changePassword() {
   const user = await getLoggedInUser();
-  let action = '/api/password';
-  if (mode === 'reset') {
-    title = 'Reset password';
-    action = '/api/password/reset';
-  } else if (!user) {
-    window.location.href = '/login';
+  if (!user) {
+    Router.loadUrl('/login');
     return null;
   }
 
-  canvas.onref = () => background(canvas.el);
-
   return (
     <section id='change-password'>
-      <canvas ref={canvas} id='background' />
-      <AjaxForm
-        className='glass user-form'
-        method='PUT'
-        action={action}
-        onloadend={onloadend}
-        onerror={onerror}
-        loading={(form) => loadingStart(form, errorText, successText)}
-        loadingEnd={(form) => loadingEnd(form, 'Change password')}
-      >
-        <div className='glass-layer-1' />
-        <div className='glass-layer-2' />
-        <div className='glass-layer-3' />
+      <div className='glass user-form' style={{ padding: '28px', textAlign: 'center' }}>
         <h1>
-          <span className='icon vpn_key'></span> {title}
+          <span className='icon github' aria-hidden='true' /> GitHub-Only Sign-In
         </h1>
-        {mode === 'reset' ? (
-          <div>
-            <fieldset>
-              <Input
-                onchange={(e) => {
-                  email = e.target.value;
-                }}
-                type='email'
-                name='email'
-                label='Email'
-                placeholder='e.g. john@gmail.com'
-              />
-              <Input style={{ width: '140px' }} type='number' name='otp' label='OTP' placeholder='e.g. 1234' />
-            </fieldset>
-            <SendOtp type='reset' errorText={errorText} getEmail={() => email} />
-          </div>
-        ) : (
-          <Input type='password' name='oldPassword' label='Old password' placeholder='old password' />
-        )}
-        <Input type='password' name='password' label='Password' placeholder='password' autocomplete='new-password' />
-        <span className='error'>{errorText}</span>
-        <span className='success'>{successText}</span>
-        <button type='submit'>Change password</button>
-        <p style={{ margin: 0 }}>
-          Go back <a href={withRedirect('/login', redirect)}>Signin</a> page.
+        <p style={{ color: 'var(--page-muted)', lineHeight: 1.6, margin: '8px 0 20px' }}>
+          SS Coding accounts use GitHub OAuth exclusively. Password changes are not required.
         </p>
-      </AjaxForm>
+        <a href='/profile/edit' className='btn btn--primary' style={{ display: 'inline-flex', justifyContent: 'center' }}>
+          Back to Edit Profile
+        </a>
+      </div>
     </section>
   );
-
-  function onloadend(data) {
-    if (data.error) {
-      errorText.value = data.error;
-      return;
-    }
-
-    errorText.value = '';
-    successText.value = 'Password changed successfully.';
-    setTimeout(() => {
-      Router.loadUrl(withRedirect('/login', redirect));
-    }, 3000);
-  }
-
-  function onerror(error) {
-    errorText.value = error;
-  }
 }

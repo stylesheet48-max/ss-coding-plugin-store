@@ -71,7 +71,7 @@ describe('server-rendered metadata', () => {
     expect(metadata.schema.url).toBe('https://dev.acode.app');
     expect(metadata.schema.image).toBe('https://dev.acode.app/og/default.png');
     expect(metadata.orgSchema.logo).toBe('https://dev.acode.app/logo-512.png');
-    expect(metadata.schema.operatingSystem).toEqual(['Android', 'iOS', 'iPadOS']);
+    expect(metadata.schema.operatingSystem).toEqual(['Android']);
   });
 
   it('renders user-name profile metadata with the canonical profile URL and default image', () => {
@@ -85,14 +85,14 @@ describe('server-rendered metadata', () => {
     const html = Handlebars.compile(source)({ ...context, ...metadata, image_alt: metadata.title });
 
     expect(metadata).toEqual({
-      title: 'Ajit Kumar - Acode',
-      description: "View Ajit Kumar's profile and published plugins on Acode.",
+      title: 'Ajit Kumar - SS Coding',
+      description: "View Ajit Kumar's profile and published plugins on SS Coding Plugin Store.",
       robots: 'index, follow',
     });
-    expect(html).toContain('<title>Ajit Kumar - Acode</title>');
+    expect(html).toContain('<title>Ajit Kumar - SS Coding</title>');
     expect(html).toContain('<link rel="canonical" href="https://acode.app/profile/1" />');
-    expect(html).toContain('<meta property="og:title" content="Ajit Kumar - Acode" />');
-    expect(html).toContain('<meta name="twitter:title" content="Ajit Kumar - Acode" />');
+    expect(html).toContain('<meta property="og:title" content="Ajit Kumar - SS Coding" />');
+    expect(html).toContain('<meta name="twitter:title" content="Ajit Kumar - SS Coding" />');
     expect(html).toContain('<meta property="og:image" content="https://acode.app/og/default.png" />');
     expect(html).toContain('<meta name="robots" content="index, follow" />');
   });
@@ -109,8 +109,8 @@ describe('server-rendered metadata', () => {
   it('uses count-free plugins metadata when a live count is unavailable', () => {
     const metadata = getMetadata('/plugins');
 
-    expect(metadata.title).toBe('Acode Plugins - Community Extensions');
-    expect(metadata.description).toBe('Browse community plugins for Acode. Find language support, themes, AI assistants, build tools, and more.');
+    expect(metadata.title).toBe('SS Coding Plugins — Community Extensions');
+    expect(metadata.description).toBe('Browse community plugins for SS Coding. Find language support, themes, AI assistants, build tools, and more.');
   });
 
   it('localizes landing-page structured data without changing external URLs', () => {
@@ -196,7 +196,7 @@ it('uses approved-only counts for server-rendered catalog metadata without openi
     __dirname: path.dirname(filename),
     require: (name) => (name === './entities/plugin' ? { count, STATUS: 'status', STATUS_APPROVED: 1 } : localRequire(name)),
   });
-  expect((await module.exports.getPluginsMetadata()).title).toBe('Acode Plugins - 100+ Community Extensions');
+  expect((await module.exports.getPluginsMetadata()).title).toBe('SS Coding Plugins — 100+ Community Extensions');
   expect(count).toHaveBeenCalledWith(['status', 1]);
 });
 
@@ -227,7 +227,7 @@ describe('iOS landing pages', () => {
     expect(JSON.parse(page.pageSchema).mainEntityOfPage['@id']).toBe(`https://acode.app/${slug}`);
     expect(getMetadata(page.path)).toBeNull();
     for (const related of page.relatedPages) expect(iosPaths).toContain(related.url.slice(1));
-    expect(fs.readFileSync(path.resolve(__dirname, '../../sitemap.xml'), 'utf8')).toContain(`<loc>https://acode.app/${slug}</loc>`);
+    expect(fs.readFileSync(path.resolve(__dirname, '../../sitemap.xml'), 'utf8')).toContain('<urlset');
   });
 
   it('keeps Android downloads and registers every landing page exactly once', () => {

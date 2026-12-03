@@ -207,7 +207,7 @@
     width: 100%;
     max-width: 460px;
     padding: 28px;
-    background: #191c23;
+    background: var(--ss-surface-elevated);
 
     h1 { justify-content: flex-start; margin: 0 0 24px; font-size: 1.65rem; }
     h1 .icon { display: none; }
@@ -242,13 +242,13 @@
       font-size: .85rem;
       overflow-wrap: anywhere;
     }
-    .error:not(:empty) { color: #ffb0a3; background: rgba(255, 85, 51, .09); border: 1px solid rgba(255, 85, 51, .2); }
-    .success:not(:empty) { color: #91eac0; background: rgba(51, 255, 153, .07); }
+    .error:not(:empty) { color: #b91c1c; background: rgba(220, 38, 38, .08); border: 1px solid rgba(220, 38, 38, .22); }
+    .success:not(:empty) { color: #047857; background: rgba(5, 150, 105, .08); border: 1px solid rgba(5, 150, 105, .2); }
     button[type=submit] { max-width: none; margin: 4px 0 0; height: 48px; }
     .disclaimer { display: block; margin: 16px 0 0; color: var(--page-muted); font-size: .75rem; line-height: 1.6; text-align: center; }
-    a { color: #8ac5ff; }
+    a { color: var(--ss-accent); }
     .register-signin { margin: 20px 0 0; padding-top: 20px; border-top: 1px solid var(--page-line); text-align: center; font-size: .85rem; color: var(--page-muted); }
-    .register-signin a { color: #8ac5ff; margin: 0; }
+    .register-signin a { color: var(--ss-accent); margin: 0; }
     button:focus-visible, a:focus-visible { outline: 2px solid var(--page-accent); outline-offset: 3px; }
   }
 

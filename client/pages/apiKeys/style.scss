@@ -1,16 +1,16 @@
 #api-keys {
   --keys-radius: 16px;
-  --keys-surface: var(--page-surface, rgba(255, 255, 255, 0.035));
-  --keys-raised: rgba(255, 255, 255, 0.05);
-  --keys-line: var(--page-line, rgba(255, 255, 255, 0.08));
-  --keys-line-strong: rgba(255, 255, 255, 0.16);
-  --keys-text: var(--page-text, #f1f2f4);
-  --keys-muted: var(--page-muted, rgba(241, 242, 244, 0.64));
-  --keys-faint: var(--page-faint, rgba(241, 242, 244, 0.4));
-  --keys-accent: var(--page-accent, #3499fe);
-  --keys-good: #22c55e;
-  --keys-warn: #f5b84a;
-  --keys-bad: #f87171;
+  --keys-surface: var(--ss-surface, rgba(255, 255, 255, 0.78));
+  --keys-raised: #ffffff;
+  --keys-line: var(--page-line, rgba(148, 163, 184, 0.28));
+  --keys-line-strong: var(--ss-border-strong, rgba(37, 99, 235, 0.34));
+  --keys-text: var(--page-text, #0f172a);
+  --keys-muted: var(--page-muted, #475569);
+  --keys-faint: var(--page-faint, #64748b);
+  --keys-accent: var(--page-accent, #2563eb);
+  --keys-good: #059669;
+  --keys-warn: #d97706;
+  --keys-bad: #dc2626;
 
   display: flex;
   flex-direction: column;

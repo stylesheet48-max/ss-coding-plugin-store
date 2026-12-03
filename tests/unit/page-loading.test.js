@@ -51,6 +51,7 @@ function loadMain(dependencies, globals) {
       'lib/headerTitle': { setupHeaderTitle: vi.fn() },
       'lib/theme': vi.fn(),
       'themes/dark': {},
+      'themes/light': {},
       ...dependencies,
     },
     {
@@ -103,7 +104,7 @@ describe('page startup', () => {
     if (detail) expect(main.append).toHaveBeenCalledWith(detail);
     expect(applyRouteMetadata).toHaveBeenCalledTimes(detail ? 0 : 1);
     Router.add.mock.calls.find(([route]) => route === '/docs/run-python')[1]();
-    expect(window.location.replace).toHaveBeenCalledWith('https://docs.acode.app/tutorials/python-language-server');
+    expect(window.location.replace).toHaveBeenCalledWith('/faqs');
     expect(app.content).toBe(view);
     expect(Router.listen).toHaveBeenCalledOnce();
     expect(Router.add).toHaveBeenCalledWith('/plugin/:id/:section?', expect.any(Function));
@@ -305,16 +306,12 @@ it('keeps successful website sign-in on-site even when the incoming redirect is 
     'client/pages/login/index.js',
     {
       './style.scss': {},
-      'components/ajaxForm': {},
-      'components/dialogs/alert': {},
-      'components/input': {},
-      'components/oauthButton': {},
+      'res/logo.svg': '/logo.svg',
       'html-tag-js/reactive': (value) => ({ value }),
       'html-tag-js/ref': () => ({}),
       'lib/appSource': { safeAccountRedirect, getAccountRedirect: safeAccountRedirect, clearAccountRedirect: vi.fn() },
-      'lib/background': {},
-      'lib/helpers': { getLoggedInUser: async () => ({ id: 7 }) },
-      'lib/Router': {},
+      'lib/helpers': { getLoggedInUser: async () => ({ id: 7 }), withRedirect: (url, redirect) => `${url}?redirect=${redirect}` },
+      'lib/Router': { loadUrl: vi.fn() },
       './appSignIn': {},
     },
     {
@@ -331,49 +328,8 @@ it('keeps successful website sign-in on-site even when the incoming redirect is 
   }
 });
 
-it('ignores a stale registration return path when signing in', async () => {
-  const replace = vi.fn();
-  const clearAccountRedirect = vi.fn();
-  const AjaxForm = {};
-  let submit;
-  const login = await loadClient(
-    'client/pages/login/index.js',
-    {
-      './style.scss': {},
-      'components/ajaxForm': AjaxForm,
-      'components/dialogs/alert': {},
-      'components/input': {},
-      'components/oauthButton': {},
-      'html-tag-js/reactive': (value) => ({ value }),
-      'html-tag-js/ref': () => ({}),
-      'lib/appSource': { safeAccountRedirect, getAccountRedirect: safeAccountRedirect, clearAccountRedirect },
-      'lib/background': {},
-      'lib/helpers': { getLoggedInUser: async () => null, invalidateLoggedInUser: vi.fn(), withRedirect: (url) => url },
-      'lib/Router': {},
-      './appSignIn': {},
-    },
-    {
-      window: { location: { search: '', replace } },
-      URLSearchParams,
-
-      tag: (component, props) => {
-        if (component === AjaxForm) submit = props.onloadend;
-        return {};
-      },
-      setTimeout: (callback) => callback(),
-    },
-  );
-  await login.default({ redirect: '/register' });
-  expect(clearAccountRedirect).not.toHaveBeenCalled();
-  submit({ message: 'Logged in' });
-  expect(clearAccountRedirect).toHaveBeenCalledOnce();
-  expect(replace).toHaveBeenCalledWith('/');
-});
-
-it('redirects an authenticated registration visitor before building the form', async () => {
-  const replace = vi.fn();
-  const getLoggedInUser = vi.fn(async () => ({ id: 7 }));
-  const render = vi.fn();
+it('redirects registration traffic cleanly to GitHub login while preserving valid redirects', async () => {
+  const loadUrl = vi.fn();
   const profile = await loadClient(
     'client/pages/account/index.js',
     {
@@ -381,60 +337,20 @@ it('redirects an authenticated registration visitor before building the form', a
       'components/ajaxForm': {},
       'components/dialogs/alert': {},
       'components/input': {},
-      'components/oauthButton': {},
-      'components/sendOtp': {},
-      'html-tag-js/reactive': {},
-      'html-tag-js/ref': {},
-      'lib/appSource': { safeAccountRedirect, getAccountRedirect: safeAccountRedirect, clearAccountRedirect: vi.fn() },
-      'lib/background': {},
-      'lib/helpers': { getLoggedInUser, withRedirect: (url, redirect) => `${url}?redirect=${redirect}` },
-      'lib/Router': {},
-      './deleteAccount': {},
-    },
-    { window: { location: { replace } }, sessionStorage: { getItem: () => '/register', removeItem: vi.fn() }, tag: render },
-  );
-  expect(await profile.default({})).toBeNull();
-  expect(replace).toHaveBeenLastCalledWith('/');
-  expect(getLoggedInUser).toHaveBeenCalledWith({ force: true });
-  expect(render).not.toHaveBeenCalled();
-  await profile.default({ redirect: 'app' });
-  expect(replace).toHaveBeenLastCalledWith('/login?redirect=app');
-});
-
-it('still renders registration when the session lookup fails', async () => {
-  const AjaxForm = {};
-  const form = vi.fn();
-  const profile = await loadClient(
-    'client/pages/account/index.js',
-    {
-      './style.scss': {},
-      'components/ajaxForm': AjaxForm,
-      'components/dialogs/alert': {},
-      'components/input': {},
-      'components/oauthButton': {},
       'components/sendOtp': {},
       'html-tag-js/reactive': (value) => ({ value }),
       'html-tag-js/ref': () => ({}),
-      'lib/appSource': { safeAccountRedirect, getAccountRedirect: safeAccountRedirect },
-      'lib/background': {},
-      'lib/helpers': {
-        getLoggedInUser: async () => {
-          throw new Error('Network unavailable');
-        },
-        withRedirect: (url) => url,
-      },
-      'lib/Router': {},
+      'lib/appSource': { safeAccountRedirect, getAccountRedirect: (redirect) => safeAccountRedirect(redirect) || redirect },
+      'lib/helpers': { getLoggedInUser: vi.fn(), withRedirect: (url, redirect) => (redirect ? `${url}?redirect=${redirect}` : url) },
+      'lib/Router': { loadUrl },
       './deleteAccount': {},
     },
-    {
-      tag: (component, props) => {
-        if (component === AjaxForm) form(props);
-        return { append: vi.fn() };
-      },
-    },
+    { window: { location: { replace: vi.fn() } }, tag: () => ({ append: vi.fn() }) },
   );
-  expect(await profile.default({})).toBeTruthy();
-  expect(form).toHaveBeenCalledWith(expect.objectContaining({ action: '/api/user', method: 'post' }));
+  expect(await profile.default({})).toBeNull();
+  expect(loadUrl).toHaveBeenLastCalledWith('/login');
+  expect(await profile.default({ redirect: 'app' })).toBeNull();
+  expect(loadUrl).toHaveBeenLastCalledWith('/login?redirect=app');
 });
 
 describe('ad-free routes and account flows', () => {

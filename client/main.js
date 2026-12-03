@@ -10,22 +10,22 @@ import { getLoggedInUser, hideLoading, invalidateLoggedInUser, showLoading } fro
 import { applyRouteMetadata } from 'lib/pageMetadata';
 import Router from 'lib/Router';
 import Theme from 'lib/theme';
-import dark from 'themes/dark';
-import View, { addProButton, updateAccountButton } from './main.view';
+import light from 'themes/light';
+import View, { addProButton, setDrawerOpen, updateAccountButton } from './main.view';
 
 document.addEventListener('DOMContentLoaded', () => {
   showLoading();
-  Theme(dark);
+  Theme(light);
   let initialDetail = app.querySelector('.public-detail');
   app.content = (
     <View
-      appName='Acode'
+      appName='SS Coding'
       routes={[
-        { href: '/faqs', text: 'FAQs' },
-        { href: 'https://docs.acode.app', text: 'Docs' },
+        { href: '/', text: 'Store' },
         { href: '/plugins', text: 'Plugins' },
-        { href: '/sponsors', text: 'Sponsors' },
-        { href: 'https://academy.acode.app', text: 'Learn' },
+        { href: '/publish', text: 'Publish' },
+        { href: '/faqs', text: 'FAQs' },
+        { href: '/about', text: 'About' },
       ]}
     />
   );
@@ -35,9 +35,9 @@ document.addEventListener('DOMContentLoaded', () => {
   app.addEventListener('scroll', (e) => {
     const depth = Math.min(e.target.scrollTop / 80, 1);
     app.get('#main-header').style.cssText = `
-      background-color: rgba(12, 13, 17, ${depth * 0.78});
-      backdrop-filter: blur(${depth * 16}px);
-      border-bottom-color: rgba(255, 255, 255, ${depth * 0.08});
+      background-color: rgba(245, 249, 255, ${0.74 + depth * 0.2});
+      backdrop-filter: blur(${12 + depth * 8}px);
+      border-bottom-color: rgba(148, 163, 184, ${0.18 + depth * 0.16});
     `;
     if (e.target.scrollTop > 0) {
       app.classList.add('scrolled');
@@ -65,7 +65,8 @@ document.addEventListener('DOMContentLoaded', () => {
   Router.add('/admin', (_params, queries) => loadModule('admin', { queries }));
   Router.add('/add-payment-method/:mode?', (params) => loadModule('addPaymentMethod', params));
   Router.add('/faqs/:qHash?', (params) => loadModule('FAQs', params));
-  Router.add('/docs/run-python', () => window.location.replace('https://docs.acode.app/tutorials/python-language-server'));
+  Router.add('/download', () => loadModule('download'));
+  Router.add('/docs/run-python', () => window.location.replace('/faqs'));
   Router.add('/policy', () => loadModule('privacyPolicy'));
   Router.add('/terms', () => loadModule('termsOfService'));
   Router.add('/refund', () => loadModule('refundPolicy'));
@@ -105,20 +106,43 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (!initialDetail) applyRouteMetadata(window.location.pathname);
   Router.listen();
-  Router.on('navigate', () => applyRouteMetadata(window.location.pathname));
+  syncActiveNavigation();
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    setDrawerOpen?.(false);
+    const userMenuToggler = document.getElementById('user-menu-toggler');
+    if (userMenuToggler?.checked) userMenuToggler.checked = false;
+  });
+
+  Router.on('navigate', () => {
+    applyRouteMetadata(window.location.pathname);
+    syncActiveNavigation();
+  });
 
   Router.on('navigate', (path) => {
-    const navMenuToggler = tag.get('#nav-menu-toggler');
+    setDrawerOpen?.(false);
     const userMenuToggler = tag.get('#user-menu-toggler');
-    if (navMenuToggler.checked) {
-      navMenuToggler.checked = false;
-    }
-    if (userMenuToggler.checked) {
+    if (userMenuToggler?.checked) {
       userMenuToggler.checked = false;
     }
     main.content = pagePlaceholder(path);
     app.scrollTop = 0;
   });
+
+  function syncActiveNavigation() {
+    if (typeof document?.querySelectorAll !== 'function') return;
+    const currentFull = `${window.location.pathname}${window.location.search}`;
+    const links = document.querySelectorAll('#main-header nav.desktop-nav a[href], #side-drawer a[href]');
+    for (const link of links) {
+      const href = link.getAttribute('href') || '';
+      const hasQuery = href.includes('?');
+      const isMatch = hasQuery ? currentFull === href : window.location.pathname === href && !window.location.search;
+      link.classList.toggle('active', isMatch);
+      if (isMatch) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    }
+  }
 
   function pagePlaceholder(path) {
     return path.startsWith('/plugin/') ? document.getElementById('plugin-skeleton')?.content?.firstElementChild?.cloneNode(true) || '' : '';
@@ -181,4 +205,84 @@ document.addEventListener('DOMContentLoaded', () => {
       window.location = '/';
     }
   }
+
+  initPwaSupport();
 });
+
+function initPwaSupport() {
+  if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault();
+    deferredPrompt = event;
+    document.getElementById('drawer-pwa-install')?.removeAttribute('hidden');
+    window.dispatchEvent(new CustomEvent('sscoding:pwa-installable', { detail: { prompt: deferredPrompt } }));
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    document.getElementById('drawer-pwa-install')?.setAttribute('hidden', '');
+    window.dispatchEvent(new CustomEvent('sscoding:pwa-installed'));
+  });
+
+  window.installSSCodingStorePwa = async () => {
+    if (!deferredPrompt) return false;
+    deferredPrompt.prompt();
+    const choice = await deferredPrompt.userChoice.catch(() => ({ outcome: 'dismissed' }));
+    deferredPrompt = null;
+    return choice?.outcome === 'accepted';
+  };
+
+  if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener?.('controllerchange', () => {
+      if (refreshing) return;
+      refreshing = true;
+      window.location.reload();
+    });
+
+    window.addEventListener('load', async () => {
+      try {
+        const registration = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+        document.addEventListener?.('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            registration.update().catch(() => {});
+          }
+        });
+        registration.addEventListener('updatefound', () => {
+          const installing = registration.installing;
+          if (!installing) return;
+          installing.addEventListener('statechange', () => {
+            if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+              showPwaUpdateBanner(() => {
+                installing.postMessage({ type: 'SKIP_WAITING' });
+              });
+            }
+          });
+        });
+      } catch (error) {
+        console.debug('Service worker registration skipped:', error?.message || error);
+      }
+    });
+  }
+}
+
+function showPwaUpdateBanner(onReload) {
+  if (document.getElementById('pwa-update-banner')) return;
+  const banner = document.createElement('div');
+  banner.id = 'pwa-update-banner';
+  banner.setAttribute('role', 'status');
+  banner.style.cssText =
+    'position:fixed;bottom:16px;right:16px;z-index:9999;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:14px;background:rgba(15,23,42,0.92);color:#fff;box-shadow:0 12px 32px rgba(15,23,42,0.25);font-size:13px;';
+  const text = document.createElement('span');
+  text.textContent = 'A new version of SS Coding Plugin Store is available.';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = 'Update';
+  btn.style.cssText =
+    'border:none;border-radius:8px;padding:6px 12px;background:#2563eb;color:#fff;font-weight:600;cursor:pointer;';
+  btn.onclick = onReload;
+  banner.append(text, btn);
+  document.body.appendChild(banner);
+}

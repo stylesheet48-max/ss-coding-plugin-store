@@ -5,7 +5,7 @@ export default function RefundPolicy() {
     <PolicyPage id='refund-policy'>
       <h1>Refund Policy</h1>
       <p className='policy-meta'>
-        <strong>Company:</strong> Foxbiz Software Pvt. Ltd.
+        <strong>Platform:</strong> SS Coding Plugin Store
         <br />
         <strong>Effective Date:</strong> March 11, 2026
         <br />
@@ -13,8 +13,8 @@ export default function RefundPolicy() {
       </p>
       <h2>Overview</h2>
       <p>
-        This Refund Policy applies to all purchases made on the Acode platform (acode.app), operated by <strong>Foxbiz Software Pvt. Ltd.</strong>,
-        including <strong>plugin purchases</strong> and <strong>Acode Pro purchases</strong>.
+        This Refund Policy applies to all purchases made on the SS Coding Plugin Store platform, including <strong>plugin purchases</strong> and{' '}
+        <strong>supporter purchases</strong>.
       </p>
       <p>We want you to be satisfied with your purchase. If you are not completely satisfied, we are here to help.</p>
       <h2>Self-Service Refunds (Razorpay Purchases)</h2>
@@ -65,7 +65,7 @@ export default function RefundPolicy() {
       <h2>How to Request a Manual Refund</h2>
       <p>To request a manual refund (outside the 2-hour self-service window), please contact us at:</p>
       <p>
-        <strong>Email:</strong> <a href='mailto:contact@acode.app'>contact@acode.app</a>
+        <strong>Email:</strong> <a href='mailto:support@stylesheet.dev'>support@stylesheet.dev</a>
       </p>
       <p>Include the following details in your email:</p>
       <ul>
@@ -92,10 +92,10 @@ export default function RefundPolicy() {
       <p>If you have any questions about this Refund Policy, please reach out to us:</p>
       <ul>
         <li>
-          <strong>Email:</strong> <a href='mailto:contact@acode.app'>contact@acode.app</a>
+          <strong>Email:</strong> <a href='mailto:support@stylesheet.dev'>support@stylesheet.dev</a>
         </li>
         <li>
-          <strong>Company:</strong> Foxbiz Software Pvt. Ltd.
+          <strong>Platform:</strong> SS Coding Plugin Store
         </li>
       </ul>
       <p>We are committed to resolving any issues fairly and promptly.</p>

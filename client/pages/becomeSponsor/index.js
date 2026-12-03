@@ -10,12 +10,12 @@ const PERKS = [
   {
     icon: 'code-fork',
     title: 'Sustain Open Source',
-    description: 'Your contribution directly supports development of Acode and helps keep it free for everyone.',
+    description: 'Your contribution directly supports development of SS Coding and helps keep it free for everyone.',
   },
   {
     icon: 'earth',
     title: 'Get Visibility',
-    description: 'Your brand seen by thousands of developers who use Acode every day.',
+    description: 'Your brand seen by developers using the SS Coding Plugin Store every day.',
   },
   {
     icon: 'certificate',
@@ -38,7 +38,7 @@ export default async function BecomeSponsor() {
           Support the Editor <span className='highlight'>You Love</span>
         </h1>
         <p className='subtitle'>
-          Join the community of supporters who help keep <span className='highlight'>Acode</span> free and open-source for everyone.
+          Join the community of supporters who help keep <span className='highlight'>SS Coding</span> open and accessible for mobile developers.
         </p>
       </div>
 

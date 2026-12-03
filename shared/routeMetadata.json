@@ -1,52 +1,52 @@
 {
   "fallback": {
-    "title": "Acode - Code Editor for Android & iOS",
-    "description": "Acode is an open-source code editor for Android and iOS. Edit projects, preview websites, use a Linux terminal, and extend your workspace with community plugins."
+    "title": "SS Coding Plugin Store — Extensions for SS Coding IDE",
+    "description": "Discover, download, and install plugins directly into the SS Coding Android IDE. Browse language support, themes, AI assistants, developer utilities, and more."
   },
   "pluginsFallback": {
-    "title": "Acode Plugins - Community Extensions",
-    "description": "Browse community plugins for Acode. Find language support, themes, AI assistants, build tools, and more."
+    "title": "SS Coding Plugins — Community Extensions",
+    "description": "Browse community plugins for SS Coding. Find language support, themes, AI assistants, build tools, and more."
   },
   "routes": {
     "/": {
-      "title": "Acode - Code Editor for Android & iOS",
-      "description": "Acode is an open-source code editor for Android and iOS. Edit projects, preview websites, use a Linux terminal, and extend your workspace with community plugins."
+      "title": "SS Coding Plugin Store — Extensions for SS Coding IDE",
+      "description": "Discover, download, and install plugins directly into the SS Coding Android IDE. Browse language support, themes, AI assistants, developer utilities, and more."
     },
     "/plugins": {
-      "title": "Acode Plugins - {{count}} Community Extensions",
-      "description": "Browse {{count}} community plugins for Acode. Find language support, themes, AI assistants, build tools, and more."
+      "title": "SS Coding Plugins — {{count}} Community Extensions",
+      "description": "Browse {{count}} community plugins for SS Coding. Find language support, themes, AI assistants, build tools, and more."
     },
     "/faqs": {
-      "title": "Frequently Asked Questions - Acode Code Editor",
-      "description": "Find answers about Acode for Android and iOS, including platform support, Linux terminal setup, plugins, web development, and pricing."
+      "title": "Frequently Asked Questions — SS Coding Plugin Store",
+      "description": "Find answers about SS Coding Plugin Store, direct Android app installation via sscoding://, publishing plugins, and developer payouts."
     },
     "/sponsors": {
-      "title": "Sponsors - Support Acode Development",
-      "description": "Meet the people and companies supporting Acode, the open-source code editor for Android and iOS with Linux terminal and AI coding capabilities."
+      "title": "Sponsors — Support SS Coding",
+      "description": "Meet the people and organizations supporting SS Coding and the open-source mobile IDE ecosystem."
     },
     "/pro": {
-      "title": "Acode Pro - Premium Code Editor Features",
-      "description": "Get premium features in Acode, the code editor for Android and iOS with a Linux terminal and AI coding support."
+      "title": "SS Coding Pro — Supporter Features",
+      "description": "Support SS Coding development and unlock supporter benefits in the SS Coding ecosystem."
     },
     "/policy": {
-      "title": "Privacy Policy - Acode Code Editor",
-      "description": "Read the privacy policy for Acode, the open-source code editor for Android and iOS."
+      "title": "Privacy Policy — SS Coding Plugin Store",
+      "description": "Read the privacy policy for SS Coding Plugin Store and developer portal."
     },
     "/terms": {
-      "title": "Terms of Service - Acode Code Editor",
-      "description": "Read the terms of service for Acode, the open-source code editor for Android and iOS."
+      "title": "Terms of Service — SS Coding Plugin Store",
+      "description": "Read the terms of service for SS Coding Plugin Store and plugin distribution."
     },
     "/refund": {
-      "title": "Refund Policy - Acode Code Editor",
-      "description": "Read the refund policy for Acode Pro and plugin purchases."
+      "title": "Refund Policy — SS Coding Plugin Store",
+      "description": "Read the refund policy for plugin purchases in the SS Coding Plugin Store."
     },
     "/contact": {
-      "title": "Contact Us - Acode Code Editor",
-      "description": "Contact the Acode team for support, feedback, and business inquiries."
+      "title": "Contact Us — SS Coding Plugin Store",
+      "description": "Contact the SS Coding Plugin Store team for developer support, moderation questions, and feedback."
     },
     "/about": {
-      "title": "About Us - Acode Code Editor",
-      "description": "Learn about Acode and the team at Foxbiz Software building a powerful mobile development environment."
+      "title": "About Us — SS Coding Plugin Store",
+      "description": "Learn about the SS Coding Plugin Store and the open-source Acode foundation powering mobile development."
     }
   }
 }

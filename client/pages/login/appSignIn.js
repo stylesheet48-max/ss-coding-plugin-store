@@ -16,15 +16,15 @@ export default function AppSignIn({ user }) {
     <section id='user-login'>
       <form className='glass user-form app-sign-in' onsubmit={onContinue}>
         <img className='app-sign-in-logo' src={logo} alt='' width='48' height='48' />
-        <h1>Continue to Acode</h1>
+        <h1>Continue to SS Coding</h1>
         <p className='app-sign-in-intro'>Choose the account to use in the app.</p>
         <div className='app-sign-in-account'>
           <span className='account-initial' aria-hidden='true'>
-            {(user.name || user.email || 'A').slice(0, 1).toUpperCase()}
+            {(user.name || user.email || 'S').slice(0, 1).toUpperCase()}
             {avatarUrl && <img src={avatarUrl} alt='' width='44' height='44' onerror={(event) => event.target.remove()} />}
           </span>
           <div>
-            <strong>{user.name || 'Acode account'}</strong>
+            <strong>{user.name || 'SS Coding account'}</strong>
             <span>{user.email}</span>
           </div>
         </div>
@@ -35,7 +35,7 @@ export default function AppSignIn({ user }) {
           {status}
         </p>
         <button type='submit' ref={continueButton}>
-          Continue to Acode
+          Continue to SS Coding
         </button>
         <button type='button' className='switch-account' ref={switchButton} onclick={() => runAction('switch')}>
           Use a different account
@@ -56,7 +56,7 @@ export default function AppSignIn({ user }) {
     busy = true;
     continueButton.el.disabled = true;
     switchButton.el.disabled = true;
-    continueButton.el.textContent = action === 'continue' ? 'Opening Acode…' : 'Continue to Acode';
+    continueButton.el.textContent = action === 'continue' ? 'Opening SS Coding…' : 'Continue to SS Coding';
     switchButton.el.textContent = action === 'switch' ? 'Signing out…' : 'Use a different account';
     page.setAttribute('aria-busy', 'true');
     error.value = '';
@@ -71,7 +71,7 @@ export default function AppSignIn({ user }) {
 
       const callback = await getAppRedirectUrl(search, user.id);
       if (!page.isConnected) return;
-      status.value = 'Opening Acode. If it doesn’t open, tap Continue again.';
+      status.value = 'Opening SS Coding. If it doesn’t open, tap Continue again.';
       window.location.replace(callback);
     } catch (failure) {
       if (!page.isConnected) return;
@@ -87,7 +87,7 @@ export default function AppSignIn({ user }) {
       busy = false;
       continueButton.el.disabled = false;
       switchButton.el.disabled = false;
-      continueButton.el.textContent = 'Continue to Acode';
+      continueButton.el.textContent = 'Continue to SS Coding';
       switchButton.el.textContent = 'Use a different account';
       page.setAttribute('aria-busy', 'false');
     }
@@ -97,23 +97,23 @@ export default function AppSignIn({ user }) {
 async function getAppRedirectUrl(search, expectedUserId) {
   if (search.get('authFlow') === 'app-code') {
     const androidPackage = search.get('androidPackage');
-    if (androidPackage && !['com.foxdebug.acode', 'com.foxdebug.acodefree'].includes(androidPackage)) {
-      throw new Error('This sign-in request targets an unsupported app. Please start sign-in again from Acode.');
+    if (androidPackage && !['com.stylesheet.sscoding', 'com.foxdebug.acode', 'com.foxdebug.acodefree'].includes(androidPackage)) {
+      throw new Error('This sign-in request targets an unsupported app. Please start sign-in again from SS Coding.');
     }
     const state = search.get('state');
     const challenge = search.get('challenge');
-    if (!state || !challenge) throw new Error('This sign-in request is incomplete. Please start sign-in again from Acode.');
+    if (!state || !challenge) throw new Error('This sign-in request is incomplete. Please start sign-in again from SS Coding.');
     const data = await request('/api/user/app-auth-code', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ state, challenge, appVersionCode: search.get('appVersionCode'), expectedUserId }),
     });
-    if (!data.code) throw new Error('Unable to open Acode. Please try again.');
-    const callback = new URL('acode://auth/callback');
+    if (!data.code) throw new Error('Unable to open SS Coding. Please try again.');
+    const callback = new URL('sscoding://auth/callback');
     callback.searchParams.set('code', data.code);
     callback.searchParams.set('state', state);
     if (androidPackage) {
-      return `intent://auth/callback?${callback.searchParams}#Intent;scheme=acode;package=${androidPackage};end`;
+      return `intent://auth/callback?${callback.searchParams}#Intent;scheme=sscoding;package=${androidPackage};end`;
     }
     return callback.toString();
   }
@@ -122,8 +122,8 @@ async function getAppRedirectUrl(search, expectedUserId) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ expectedUserId }),
   });
-  if (!data.token) throw new Error('Unable to open Acode. Please try again.');
-  return `acode://user/login/${encodeURIComponent(data.token)}`;
+  if (!data.token) throw new Error('Unable to open SS Coding. Please try again.');
+  return `sscoding://user/login/${encodeURIComponent(data.token)}`;
 }
 
 async function request(url, options) {

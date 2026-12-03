@@ -7,10 +7,10 @@
   h1 {
     margin: 0;
     padding: 10px 0;
-    font-size: clamp(1.8rem, 4vw, 2.6rem);
-    font-weight: 500;
+    font-size: clamp(1.8rem, 4vw, 2.5rem);
+    font-weight: 800;
     letter-spacing: -0.04em;
-    color: #fff;
+    color: var(--page-text);
   }
 
   > .admin-tabs {

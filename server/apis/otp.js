@@ -11,6 +11,11 @@ route.post('/', emailCodeLimiter, async (req, res) => {
   const { email } = req.body;
   const type = req.query.type === 'reset' ? 'reset' : 'signup';
 
+  if (type === 'reset') {
+    res.status(410).send({ error: 'Password reset is disabled. Sign in with GitHub.' });
+    return;
+  }
+
   if (!email) {
     res.status(400).send({ error: 'Missing required fields' });
     return;
@@ -50,8 +55,8 @@ route.post('/', emailCodeLimiter, async (req, res) => {
 
 async function sendOtpToEmail(email, name, otp, type) {
   name = name || email;
-  let message = 'Thank you for signing up with Acode.';
-  let subject = 'OTP for registration';
+  let message = 'Thank you for verifying your email with SS Coding.';
+  let subject = 'OTP for email verification';
   if (type === 'reset') {
     message = 'You have requested to reset your password.';
     subject = 'OTP for password reset';

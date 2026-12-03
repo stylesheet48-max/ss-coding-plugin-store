@@ -1,4 +1,5 @@
 const Entity = require('./entity');
+const { getPublicOrigin } = require('../lib/publicMetadata');
 const PUBLIC_STATS_COLUMNS = ['id', 'name', 'version', 'downloads', 'votes_up', 'votes_down', 'package_updated_at', 'created_at'];
 
 const table = `CREATE TABLE IF NOT EXISTS plugin (
@@ -266,7 +267,7 @@ class Plugin extends Entity {
       this.STATUS,
       this.FEATURED,
       "CASE WHEN status = 0 THEN 'pending' WHEN status = 1 THEN 'approved' WHEN status = 2 THEN 'rejected' WHEN status = 3 THEN 'deleted' END as status_text",
-      `'${process.env.HOST}/plugin-icon/' || id as icon`,
+      `'${getPublicOrigin().replace(/'/g, "''")}/plugin-icon/' || id as icon`,
     ];
   }
 

@@ -86,7 +86,7 @@
     min-height: 68px;
     padding: 12px 14px;
     box-sizing: border-box;
-    background-color: #191c23;
+    background-color: var(--ss-surface-elevated);
     border: 1px solid var(--page-line);
     border-radius: 12px;
     cursor: pointer;
@@ -134,16 +134,16 @@
     }
 
     &:hover {
-      border-color: rgba(255, 255, 255, 0.2);
+      border-color: var(--ss-border-strong);
     }
 
     &:has(input:checked) {
       border-color: var(--page-accent);
-      background-color: #18253a;
+      background-color: rgba(37, 99, 235, 0.08);
 
       .icon {
-        background-color: rgba(52, 153, 254, 0.18);
-        color: #8ac5ff;
+        background-color: rgba(37, 99, 235, 0.14);
+        color: var(--ss-accent);
       }
     }
 
@@ -157,7 +157,7 @@
   .method-fields {
     padding: 20px;
     box-sizing: border-box;
-    background-color: #191c23;
+    background-color: var(--ss-surface-elevated);
     border: 1px solid var(--page-line);
     border-radius: 16px;
 
@@ -208,7 +208,7 @@
       // A select always has a value to show, so its label stays above it.
       .label {
         transform: translateY(-20px) scale(0.8);
-        background-color: #1c1f27;
+        background-color: #ffffff;
         pointer-events: none;
       }
     }

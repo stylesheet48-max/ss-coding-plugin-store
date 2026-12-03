@@ -3,59 +3,88 @@ const moment = require('moment');
 const login = require('../entities/login');
 const { encryptPassword } = require('../password');
 
+function normalizeEnv(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
 function generateState() {
   return crypto.randomBytes(32).toString('hex');
 }
 
-function getGitHubAuthURL(state) {
-  return `https://github.com/login/oauth/authorize?client_id=${process.env.GITHUB_CLIENT_ID}&redirect_uri=${encodeURIComponent(process.env.GITHUB_CALLBACK_URL)}&scope=user:email&state=${state}`;
+function isGitHubConfigured() {
+  return Boolean(normalizeEnv(process.env.GITHUB_CLIENT_ID) && normalizeEnv(process.env.GITHUB_CLIENT_SECRET));
 }
 
-async function getGitHubToken(code) {
+function resolveGitHubCallbackUrl(origin) {
+  const configured = normalizeEnv(process.env.GITHUB_CALLBACK_URL);
+  if (configured) return configured;
+  if (origin) return `${origin}/oauth/github/callback`;
+  return '';
+}
+
+function getGitHubAuthURL(state, origin) {
+  const params = new URLSearchParams({
+    client_id: normalizeEnv(process.env.GITHUB_CLIENT_ID),
+    redirect_uri: resolveGitHubCallbackUrl(origin),
+    scope: 'read:user user:email',
+    state,
+  });
+  return `https://github.com/login/oauth/authorize?${params.toString()}`;
+}
+
+async function getGitHubToken(code, origin) {
+  const payload = {
+    client_id: normalizeEnv(process.env.GITHUB_CLIENT_ID),
+    client_secret: normalizeEnv(process.env.GITHUB_CLIENT_SECRET),
+    code,
+  };
+  const redirectUri = resolveGitHubCallbackUrl(origin);
+  if (redirectUri) payload.redirect_uri = redirectUri;
+
   const response = await fetch('https://github.com/login/oauth/access_token', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Accept: 'application/json',
     },
-    body: JSON.stringify({
-      client_id: process.env.GITHUB_CLIENT_ID,
-      client_secret: process.env.GITHUB_CLIENT_SECRET,
-      code,
-    }),
+    body: JSON.stringify(payload),
   });
 
   const data = await response.json();
 
-  if (data.error) {
-    throw new Error(data.error_description || data.error);
+  if (data.error || !data.access_token) {
+    throw new Error(data.error_description || data.error || 'GitHub did not return an access token.');
   }
 
   return data.access_token;
 }
 
 async function getGitHubUser(accessToken) {
+  const headers = {
+    Authorization: `Bearer ${accessToken}`,
+    Accept: 'application/vnd.github+json',
+    'User-Agent': 'sscoding-plugin-store',
+  };
   const [userResponse, emailsResponse] = await Promise.all([
-    fetch('https://api.github.com/user', {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        'User-Agent': 'acode.app',
-      },
-    }),
-    fetch('https://api.github.com/user/emails', {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        'User-Agent': 'acode.app',
-      },
-    }),
+    fetch('https://api.github.com/user', { headers }),
+    fetch('https://api.github.com/user/emails', { headers }),
   ]);
 
   const userData = await userResponse.json();
-  const emailsData = await emailsResponse.json();
+  if (!userResponse.ok || !userData?.id) {
+    throw new Error('Unable to load your GitHub profile. Please try again.');
+  }
 
-  const primaryEmail = emailsData.find((e) => e.primary)?.email;
+  const emailsData = emailsResponse.ok ? await emailsResponse.json().catch(() => []) : [];
+  const emails = Array.isArray(emailsData) ? emailsData : [];
+  const primaryEmail =
+    emails.find((e) => e.primary && e.verified)?.email ||
+    emails.find((e) => e.verified)?.email ||
+    emails.find((e) => e.primary)?.email ||
+    userData.email;
+
   if (!primaryEmail) {
-    throw new Error('No primary email found. Please make your email public on GitHub and try again.');
+    throw new Error('No verified email found on your GitHub account. Please verify your primary email on GitHub and try again.');
   }
 
   return {
@@ -69,65 +98,16 @@ async function getGitHubUser(accessToken) {
   };
 }
 
-function getGoogleAuthURL(state) {
-  return `https://accounts.google.com/o/oauth2/v2/auth?client_id=${process.env.GOOGLE_CLIENT_ID}&redirect_uri=${encodeURIComponent(process.env.GOOGLE_CALLBACK_URL)}&response_type=code&scope=${encodeURIComponent('openid profile email')}&state=${state}`;
-}
+const { getSessionCookieOptions } = require('./helpers');
 
-async function getGoogleToken(code) {
-  const response = await fetch('https://oauth2.googleapis.com/token', {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/x-www-form-urlencoded',
-    },
-    body: new URLSearchParams({
-      code,
-      client_id: process.env.GOOGLE_CLIENT_ID,
-      client_secret: process.env.GOOGLE_CLIENT_SECRET,
-      redirect_uri: process.env.GOOGLE_CALLBACK_URL,
-      grant_type: 'authorization_code',
-    }).toString(),
-  });
-
-  const data = await response.json();
-
-  if (data.error) {
-    throw new Error(data.error_description || data.error);
-  }
-
-  return data.access_token;
-}
-
-async function getGoogleUser(accessToken) {
-  const response = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
-    headers: {
-      Authorization: `Bearer ${accessToken}`,
-    },
-  });
-
-  const data = await response.json();
-
-  if (!data.email) {
-    throw new Error('No email found. Please verify your email with Google and try again.');
-  }
-
-  return {
-    id: String(data.id),
-    name: data.name,
-    email: data.email,
-    avatar_url: data.picture,
-  };
-}
-
-async function issueTokenAndLogin(userId, res) {
+async function issueTokenAndLogin(userId, res, req) {
   const token = crypto.randomBytes(64).toString('hex');
   const expiredAt = moment().add(30, 'day').format('YYYY-MM-DD HH:mm:ss.sss');
 
   await login.insert([login.USER_ID, userId], [login.TOKEN, token], [login.EXPIRED_AT, expiredAt]);
 
   res.cookie('token', token, {
-    secure: true,
-    httpOnly: true,
-    sameSite: 'lax',
+    ...getSessionCookieOptions(req),
     maxAge: 1000 * 60 * 60 * 24 * 30,
   });
 
@@ -140,12 +120,12 @@ function generateRandomPassword() {
 
 module.exports = {
   generateState,
+  isGitHubConfigured,
+  resolveGitHubCallbackUrl,
   getGitHubAuthURL,
   getGitHubToken,
   getGitHubUser,
-  getGoogleAuthURL,
-  getGoogleToken,
-  getGoogleUser,
+  getSessionCookieOptions,
   issueTokenAndLogin,
   generateRandomPassword,
 };

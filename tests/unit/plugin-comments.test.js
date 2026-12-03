@@ -135,7 +135,7 @@ it('renders visible reviewer identity, accessible vote text, and untrusted conte
 
 it('handles missing names and distinguishes negative and neutral reviews', () => {
   const negative = Comment({ ...review, name: '  ', vote: -1 });
-  expect(negative.querySelector('.reviewer-name').textContent).toBe('Acode user');
+  expect(negative.querySelector('.reviewer-name').textContent).toBe('SS Coding user');
   expect(negative.querySelector('.review-vote').getAttribute('aria-label')).toBe('Not recommended');
   expect(Comment({ ...review, vote: 0 }).querySelector('.review-vote')).toBeNull();
 });
@@ -332,13 +332,13 @@ it.each([
   page.querySelector('#comment_42 [title="Delete this comment"]').click();
   await vi.waitFor(() => expect(reviewsTab().textContent).toBe('1 Review'));
   expect(page.querySelector('.review-status').textContent).toBe('Review deleted. 1 review remains.');
-  if (remainingVote === -1) expect(page.querySelector('[alt="thumbs up"]').nextElementSibling.textContent).toBe('0/1');
-  else expect(page.querySelector('[alt="thumbs up"]')).toBeNull();
+  if (remainingVote === -1) expect(page.querySelector('.icon.thumb_up').nextElementSibling.textContent).toBe('0/1');
+  else expect(page.querySelector('.icon.thumb_up')).toBeNull();
   dependencies['lib/pageMetadata'].applyPluginMetadata.mockClear();
   page.querySelector('#comment_43 [title="Delete this comment"]').click();
   await vi.waitFor(() => expect(reviewsTab().textContent).toBe('0 Reviews'));
   expect(page.querySelector('.review-status').textContent).toBe('No reviews yet.');
-  expect(page.querySelector('[alt="thumbs up"]')).toBeNull();
+  expect(page.querySelector('.icon.thumb_up')).toBeNull();
   expect(dependencies['lib/pageMetadata'].applyPluginMetadata).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({ comment_count: 0, votes_up: 0, votes_down: 0 }),
   );

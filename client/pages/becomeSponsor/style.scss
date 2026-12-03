@@ -15,12 +15,12 @@
     font-weight: 700;
     text-align: center;
     margin-bottom: 36px;
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--page-text);
   }
 
   .subtitle {
-    color: rgba(255, 255, 255, 0.6);
-    font-size: 1.1rem;
+    color: var(--page-muted);
+    font-size: 1.05rem;
     line-height: 1.7;
     max-width: 520px;
     margin: 0 auto;
@@ -28,7 +28,7 @@
 
   .empty-state {
     text-align: center;
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--page-faint);
     font-size: 1rem;
     padding: 40px 0;
   }

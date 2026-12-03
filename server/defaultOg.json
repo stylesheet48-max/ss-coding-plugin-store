@@ -1,11 +1,11 @@
 {
-  "title": "Acode - Code Editor for Android & iOS",
-  "description": "Acode is an open-source code editor for Android and iOS. Edit projects, preview websites, use a Linux terminal, and extend your workspace with community plugins.",
+  "title": "SS Coding Plugin Store — Extensions for SS Coding IDE",
+  "description": "Discover, download, and install plugins directly into the SS Coding Android IDE. Browse language support, themes, AI assistants, developer utilities, and more.",
   "image_path": "/og/default.png",
   "image_width": 1200,
   "image_height": 630,
   "image_type": "image/png",
-  "image_alt": "Acode - code editor for Android, iPhone, and iPad",
-  "site_name": "Acode",
+  "image_alt": "SS Coding Plugin Store — Extensions for SS Coding Android IDE",
+  "site_name": "SS Coding Plugin Store",
   "og_type": "website"
 }

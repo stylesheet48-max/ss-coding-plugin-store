@@ -40,6 +40,8 @@ router.use('/', async (req, res, next) => {
   next();
 });
 
+router.use('/import-studio', require('./importStudio'));
+
 router.get('/', async (_req, res) => {
   const users = await User.count();
   const plugins = await plugin.count();

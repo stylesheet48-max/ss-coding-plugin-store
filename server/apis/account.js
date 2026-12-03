@@ -2,7 +2,7 @@ const { Router } = require('express');
 const crypto = require('node:crypto');
 const User = require('../entities/user');
 const Otp = require('../entities/otp');
-const { getWebLoggedInUser, getToken } = require('../lib/helpers');
+const { getWebLoggedInUser, getToken, getSessionCookieOptions } = require('../lib/helpers');
 const { accountDeletionCodeLimiter, accountDeletionLimiter } = require('../lib/rateLimits');
 const sendEmail = require('../lib/sendEmail');
 
@@ -16,7 +16,7 @@ route.use(async (req, res, next) => {
     if (!user || user.role === 'deleted') return res.status(401).send({ error: 'Please sign in to manage your account.' });
     if (user.isAdmin || user.role === 'admin') return res.status(403).send({ error: 'Admin accounts cannot be deleted.' });
     req.accountUser = user;
-    req.deletionKey = `account-delete:${user.id}:${digest(getToken(req))}`;
+    req.deletionKey = `account-delete:${user.id}:${digest((typeof getToken === 'function' ? getToken(req) : req.cookies?.token) || '')}`;
     next();
   } catch {
     res.status(500).send({ error: 'Unable to load your account.' });
@@ -41,8 +41,8 @@ route.post('/deletion-code', accountDeletionCodeLimiter, async (req, res) => {
       await sendEmail(
         req.accountUser.email,
         req.accountUser.name,
-        'Confirm Acode account deletion',
-        `<p>You requested permanent deletion of your Acode account.</p><p>Your confirmation code is <strong>${code}</strong>. It expires in 10 minutes.</p><p>If you did not request this, do not share the code.</p>`,
+        'Confirm SS Coding account deletion',
+        `<p>You requested permanent deletion of your SS Coding account.</p><p>Your confirmation code is <strong>${code}</strong>. It expires in 10 minutes.</p><p>If you did not request this, do not share the code.</p>`,
       );
     } catch (error) {
       await Otp.delete([
@@ -74,7 +74,11 @@ route.delete('/', accountDeletionLimiter, async (req, res) => {
       return res.status(400).send({ error: 'Invalid or expired confirmation code.' });
     }
     await User.delete([User.ID, req.accountUser.id]);
-    res.clearCookie('token');
+    const cookieOpts =
+      typeof getSessionCookieOptions === 'function'
+        ? getSessionCookieOptions(req)
+        : { path: '/', httpOnly: true, sameSite: 'lax' };
+    res.clearCookie('token', cookieOpts);
     res.send({ message: 'Your account has been deleted.' });
   } catch {
     res.status(500).send({ error: 'Unable to delete your account. Please try again.' });

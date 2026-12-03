@@ -68,7 +68,7 @@ it('emails only the authenticated account, stores a hash and deletes only that a
   const deleted = await request('delete', '/', { otp, userId: 99 });
   expect(deleted.statusCode).toBe(200);
   expect(User.delete).toHaveBeenCalledExactlyOnceWith(['id', 7]);
-  expect(deleted.clearCookie).toHaveBeenCalledWith('token');
+  expect(deleted.clearCookie).toHaveBeenCalledWith('token', expect.objectContaining({ path: '/', httpOnly: true, sameSite: 'lax' }));
   expect((await request('delete', '/', { otp })).statusCode).toBe(400);
 });
 

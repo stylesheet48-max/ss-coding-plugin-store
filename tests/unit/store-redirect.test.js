@@ -1,5 +1,5 @@
 const storeRedirect = require('../../server/lib/storeRedirect');
-const { APP_STORE_URL, PLAY_STORE_URL } = require('../../shared/appLinks');
+const { APP_STORE_URL, SS_CODING_DOWNLOAD_URL } = require('../../shared/appLinks');
 
 function request({ redirect = 'store', userAgent = '', platform } = {}) {
   const req = {
@@ -15,9 +15,9 @@ function request({ redirect = 'store', userAgent = '', platform } = {}) {
 it.each([
   { userAgent: 'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/131.0.0.0 Mobile Safari/537.36' },
   { platform: '"Android"', userAgent: 'Mozilla/5.0' },
-])('redirects Android clients to the fixed Google Play listing: %j', (headers) => {
+])('redirects Android clients to the official SS Coding APK download page: %j', (headers) => {
   const { res, next } = request(headers);
-  expect(res.redirect).toHaveBeenCalledWith(302, PLAY_STORE_URL);
+  expect(res.redirect).toHaveBeenCalledWith(302, SS_CODING_DOWNLOAD_URL);
   expect(res.setHeader).toHaveBeenCalledWith('Cache-Control', 'private, no-store');
   expect(res.vary).toHaveBeenCalledWith('User-Agent');
   expect(res.vary).toHaveBeenCalledWith('Sec-CH-UA-Platform');

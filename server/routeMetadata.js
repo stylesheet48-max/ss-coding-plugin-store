@@ -68,8 +68,8 @@ function getMetadata(pathname, origin = getPublicOrigin()) {
     const lastSegment = segments[segments.length - 1];
     const pageName = pathToTitle(lastSegment);
     return {
-      title: `${pageName} - Acode`,
-      description: `${pageName}. Acode is an extensible code editor for Android and iOS with a Linux terminal and community plugins.`,
+      title: `${pageName} - SS Coding`,
+      description: `${pageName}. SS Coding Plugin Store is the extension marketplace for the SS Coding Android IDE.`,
     };
   }
 
@@ -82,23 +82,21 @@ function getHomeSchemas(origin) {
     schema: {
       '@context': 'https://schema.org',
       '@type': 'SoftwareApplication',
-      name: 'Acode',
+      name: 'SS Coding Plugin Store',
       applicationCategory: 'DeveloperApplication',
-      operatingSystem: ['Android', 'iOS', 'iPadOS'],
+      operatingSystem: ['Android'],
       description: FALLBACK_DESC,
       url: publicOrigin,
       image: publicUrl('/og/default.png', publicOrigin),
-      author: { '@type': 'Organization', name: 'Foxbiz Software Pvt. Ltd.', url: publicOrigin },
+      author: { '@type': 'Organization', name: 'SS Coding', url: publicOrigin },
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
-      aggregateRating: { '@type': 'AggregateRating', ratingValue: '4.1', reviewCount: '13347' },
     },
     orgSchema: {
       '@context': 'https://schema.org',
       '@type': 'Organization',
-      name: 'Foxbiz Software Pvt. Ltd.',
+      name: 'SS Coding',
       url: publicOrigin,
       logo: publicUrl('/logo-512.png', publicOrigin),
-      sameAs: ['https://github.com/Acode-Foundation/Acode', PLAY_STORE_URL, APP_STORE_URL, 'https://t.me/foxdebug_acode'],
     },
   };
 }

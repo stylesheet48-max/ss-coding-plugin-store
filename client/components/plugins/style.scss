@@ -4,55 +4,65 @@
   gap: 16px;
   margin: 0;
 
+  @media (max-width: 920px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+
   &:empty::after {
     content: attr(data-msg);
     display: block;
     text-align: center;
     width: 100%;
     grid-column: 1 / -1;
-    margin: 10px;
+    padding: 40px 16px;
+    color: var(--page-muted);
+    background: var(--ss-surface);
+    border: 1px dashed var(--ss-border);
+    border-radius: 16px;
   }
 
   .plugin {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     width: auto;
     min-width: 0;
     margin: 0;
-    background-color: var(--page-surface, rgba(255, 255, 255, 0.035));
-    color: var(--secondary-text-color);
-    padding: 14px;
+    background-color: var(--ss-surface);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    color: var(--page-text);
+    padding: 20px 16px 16px;
     text-align: center;
-    border-radius: 16px;
-    border: 1px solid var(--page-line, transparent);
+    border-radius: 18px;
+    border: 1px solid var(--ss-border);
+    box-shadow: var(--ss-shadow-sm);
     text-decoration: none;
-    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 
     .badge {
       position: absolute;
-      top: 10px;
-      left: 10px;
-      display: inline-block;
-      height: 20px;
-      width: 20px;
-      padding: 2px 6px;
-      border-radius: 3px;
-      font-size: 12px;
-      background-position: center;
-      background-repeat: no-repeat;
-      background-size: 100%;
+      top: 12px;
+      left: 12px;
+      display: inline-flex;
+      align-items: center;
+      height: 22px;
+      width: auto;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
 
       &.owned {
         left: auto;
-        right: 10px;
-        width: auto;
-        height: auto;
-        padding: 2px 8px;
-        background-color: #10b981;
+        right: 12px;
+        background-color: #059669;
         color: #fff;
-        font-size: 11px;
-        font-weight: 600;
-        display: flex;
-        align-items: center;
         gap: 4px;
 
         .icon {
@@ -62,65 +72,88 @@
 
       &.price {
         left: auto;
-        right: 10px;
-        width: auto;
-        height: auto;
-        padding: 2px 8px;
-        background-color: #3499fe;
+        right: 12px;
+        background-color: #2563eb;
         color: #fff;
-        font-size: 11px;
-        font-weight: 600;
+      }
+
+      &.free {
+        left: auto;
+        right: 12px;
+        background-color: rgba(5, 150, 105, 0.12);
+        color: #059669;
       }
     }
 
     h2 {
-      margin-bottom: 5px;
-    }
-
-    @media screen and (max-width: 925px) {
-      width: auto;
-    }
-
-    @media screen and (max-width: 600px) {
-      width: auto;
+      margin: 8px 0 6px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--page-text);
+      max-width: 100%;
     }
 
     &:hover {
-      transform: translateY(-2px);
-      border-color: rgba(255, 255, 255, 0.16);
-      box-shadow: 0 16px 40px rgba(8, 10, 16, 0.4);
+      transform: translateY(-3px);
+      background-color: var(--ss-surface-elevated);
+      border-color: var(--ss-border-strong);
+      box-shadow: var(--ss-shadow-md);
     }
 
     .plugin-icon {
-      height: 120px;
-      width: 120px;
+      height: 88px;
+      width: 88px;
       display: block;
       object-fit: contain;
       box-sizing: border-box;
       padding: 10px;
-      margin: auto;
+      margin: 6px auto 8px;
+      border-radius: 18px;
+      background: #f8fbff;
+      border: 1px solid var(--ss-border);
+    }
+
+    .plugin-info {
+      width: 100%;
+      min-width: 0;
+
+      p {
+        margin: 6px 0 4px;
+        font-size: 0.78rem;
+        color: var(--page-faint);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      > small {
+        color: var(--page-faint);
+        font-size: 0.75rem;
+      }
     }
   }
 
   .load-more {
     grid-column: 1 / -1;
     justify-self: center;
-    height: 42px;
+    height: 44px;
     margin: 16px 0 0;
-    padding: 0 22px;
-    border: 1px solid var(--page-line);
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.05);
+    padding: 0 24px;
+    border: 1px solid var(--ss-border);
+    border-radius: 12px;
+    background: var(--ss-surface-elevated);
     color: var(--page-text);
     font: inherit;
-    font-size: 0.875rem;
-    font-weight: 500;
+    font-size: 0.9rem;
+    font-weight: 600;
     cursor: pointer;
+    box-shadow: var(--ss-shadow-sm);
     transition: border-color 0.2s ease, background-color 0.2s ease;
 
     &:hover:not(:disabled) {
-      border-color: rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--ss-border-strong);
+      color: var(--ss-accent);
+      background: #ffffff;
     }
 
     &:disabled {
@@ -131,13 +164,19 @@
 
   .info {
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.82rem;
+    color: var(--page-muted);
     cursor: default;
 
-    >*:not(:last-child)::after {
+    > *:not(:last-child)::after {
       content: '•';
       font-weight: bolder;
-      margin: 0 5px;
+      margin: 0 4px;
+      color: var(--page-faint);
     }
   }
 
@@ -147,23 +186,31 @@
   }
 
   .pending {
-    color: #39f;
+    color: #2563eb;
   }
 
   .approved {
-    color: #3f9;
+    color: #059669;
   }
 
   .deleted,
   .rejected {
-    color: #f33;
+    color: #dc2626;
   }
 
-  @media screen and (max-width: 925px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .ad {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 155px;
+    font-size: 2rem;
 
-  @media screen and (max-width: 600px) {
-    grid-template-columns: 1fr;
+    .icon {
+      display: inline-block;
+      margin-bottom: 10px;
+      color: var(--ss-accent);
+      text-decoration: none;
+    }
   }
 }

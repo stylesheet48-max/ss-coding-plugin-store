@@ -247,10 +247,10 @@ class Router {
       $el = $el.closest('a');
       if (!$el) return;
     }
-    if ($el.target === '_blank') return;
+    if ($el.target === '_blank' || $el.hasAttribute('download')) return;
 
     const href = $el.getAttribute('href');
-    if (href.startsWith('acode://')) return;
+    if (!href || href.startsWith('sscoding://') || href.startsWith('acode://') || href.startsWith('intent://')) return;
 
     e.preventDefault();
     this.loadUrl(href);

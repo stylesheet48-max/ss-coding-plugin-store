@@ -1,10 +1,10 @@
 #sponsors-page {
-  max-width: 900px;
+  max-width: 960px;
   margin: 0 auto;
-  padding: 60px 24px 40px;
+  padding: 52px 24px 40px;
 
   .highlight {
-    color: #3499fe;
+    color: var(--ss-accent);
   }
 
   .section-heading {
@@ -12,61 +12,56 @@
     font-weight: 700;
     text-align: center;
     margin-bottom: 36px;
-    color: rgba(255, 255, 255, 0.9);
+    color: var(--page-text);
   }
 
   .subtitle {
-    color: rgba(255, 255, 255, 0.6);
-    font-size: 1.1rem;
+    color: var(--page-muted);
+    font-size: 1.05rem;
     line-height: 1.7;
-    max-width: 520px;
+    max-width: 540px;
     margin: 0 auto;
   }
 
   .empty-state {
     text-align: center;
-    color: rgba(255, 255, 255, 0.4);
+    color: var(--page-faint);
     font-size: 1rem;
-    padding: 40px 0;
+    padding: 36px 0;
   }
 
   .sponsors-hero {
     text-align: center;
-    margin-bottom: 60px;
+    margin-bottom: 52px;
 
     h1 {
-      font-size: clamp(2.2rem, 5vw, 3.4rem);
-      font-weight: 500;
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
+      font-weight: 800;
       line-height: 1.1;
-      margin-bottom: 16px;
-      letter-spacing: -0.05em;
-      color: #fff;
+      margin-bottom: 14px;
+      letter-spacing: -0.04em;
+      color: var(--page-text);
     }
   }
 
   .btn-become-sponsor {
     display: inline-block;
-    margin-top: 32px;
-    padding: 14px 36px;
-    background: #f4f6f8;
-    color: #111216;
+    margin-top: 28px;
+    padding: 14px 32px;
+    background: var(--ss-accent);
+    color: #ffffff;
     border: none;
-    border-radius: 10px;
+    border-radius: 12px;
     font-size: 0.95rem;
     font-weight: 600;
     text-decoration: none;
     cursor: pointer;
+    box-shadow: 0 6px 20px rgba(37, 99, 235, 0.25);
     transition: transform 0.2s ease, background-color 0.2s ease;
-    box-shadow: none;
 
     &:hover {
       transform: translateY(-1px);
-      background: #fff;
-      box-shadow: none;
-    }
-
-    &:active {
-      transform: translateY(0);
+      background: var(--ss-accent-hover);
     }
   }
 
@@ -90,11 +85,11 @@
 
   .tier-heading {
     font-size: 1.1rem;
-    font-weight: 600;
+    font-weight: 700;
     display: flex;
     align-items: center;
     margin-bottom: 16px;
-    color: rgba(255, 255, 255, 0.8);
+    color: var(--page-text);
   }
 
   .tier-icon {
@@ -136,11 +131,12 @@
 
     .sponsor-card {
       position: relative;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--ss-surface);
+      border: 1px solid var(--ss-border);
       border-radius: 16px;
       padding: 24px 20px;
       text-align: center;
+      box-shadow: var(--ss-shadow-sm);
       transition: all 0.3s ease;
 
       &.sponsor-card-expired {

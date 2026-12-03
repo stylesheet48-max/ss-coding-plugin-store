@@ -2,11 +2,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const sqlite3 = require('better-sqlite3');
 
-const dbFile = path.resolve(__dirname, '../../data/db.sqlite3');
+const dbFile = process.env.DB_PATH ? path.resolve(process.env.DB_PATH) : path.resolve(__dirname, '../../data/db.sqlite3');
+const dbDir = path.dirname(dbFile);
 
 if (!fs.existsSync(dbFile)) {
-  if (!fs.existsSync(path.resolve(__dirname, '../../data'))) {
-    fs.mkdirSync(path.resolve(__dirname, '../../data'));
+  if (!fs.existsSync(dbDir)) {
+    fs.mkdirSync(dbDir, { recursive: true });
   }
   fs.writeFileSync(dbFile, '');
 }

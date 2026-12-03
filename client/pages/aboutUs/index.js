@@ -19,28 +19,28 @@ export default async function AboutUs() {
       </div>
 
       <div className='about-section'>
-        <span className='section-label'>The Product</span>
-        <h2>About Acode</h2>
+        <span className='section-label'>The Platform</span>
+        <h2>About SS Coding Plugin Store</h2>
         <p className='section-body'>
-          Acode is a powerful, extensible, open-source code editor for Android and iOS. Edit projects, preview websites and Markdown, and make your
-          workspace your own with themes and community plugins. Use a full Alpine Linux terminal and AI coding assistants alongside your projects on
-          Android, iPhone, and iPad.
+          SS Coding Plugin Store is the dedicated extension marketplace and developer portal for the SS Coding Android IDE. Browse community plugins,
+          inspect changelogs and security scan status, download standard plugin packages, or install directly into the app via{' '}
+          <code>sscoding://</code>.
         </p>
       </div>
 
       <div className='about-section'>
-        <span className='section-label'>The Company</span>
-        <h2>Foxbiz Software</h2>
+        <span className='section-label'>Attribution &amp; Open Source</span>
+        <h2>Built on Acode &amp; Foxbiz Software Foundations</h2>
         <p className='section-body'>
-          <strong style='color: #ffffff'>Foxbiz Software Pvt. Ltd.</strong> is the company behind Acode. We build developer tools for coding on mobile
-          devices, including Android, iPhone, and iPad.
+          Powered by open-source software licensed under the MIT License (Copyright &copy; 2020 Ajit Kumar / Acode Foundation / Foxbiz Software Pvt. Ltd.),
+          preserving full upstream compatibility with standard Acode <code>plugin.json</code> ZIP plugin packages.
         </p>
       </div>
 
       <div className='about-section'>
         <span className='section-label'>The People</span>
-        <h2>Our Team</h2>
-        <p className='section-body'>Meet the developers who build and maintain Acode.</p>
+        <h2>Our Team &amp; Contributors</h2>
+        <p className='section-body'>Developers maintaining the open-source mobile IDE and plugin ecosystem.</p>
         <div className='team-grid' ref={teamGrid} aria-busy='true'>
           {Array.from({ length: 4 }, (_, i) => (
             <div className='team-card skeleton' key={i} aria-hidden='true'>
@@ -66,10 +66,7 @@ export default async function AboutUs() {
     } catch {
       teamGrid.el.content = (
         <div className='error-state'>
-          Unable to load team members.{' '}
-          <a href='https://github.com/orgs/Acode-Foundation/teams/acode' target='_blank' rel='noreferrer'>
-            View on GitHub
-          </a>
+          Team profiles are currently unavailable. <a href='/contact'>Contact SS Coding Support</a>
         </div>
       );
     } finally {

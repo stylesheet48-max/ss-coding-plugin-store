@@ -38,6 +38,7 @@ beforeEach(() => {
     '../lib/earningsReview': reviews,
     '../lib/earningsHoldDetails': async (holds) => holds,
     '../lib/recalculateEarnings': (...args) => recalculate(...args),
+    './importStudio': (_req, _res, next) => next?.(),
   });
   const module = { exports: {} };
   vm.runInNewContext(source, {
@@ -206,6 +207,7 @@ it('answers 404 for a payment method that does not exist', async () => {
     'node:path': path,
     express: { Router },
     '../entities/paymentMethod': { ID: 'id', get: async ([, id]) => (id === '1' ? [{ id: 1 }] : []) },
+    './importStudio': (_req, _res, next) => next?.(),
   });
   const module = { exports: {} };
   vm.runInNewContext(source, { __dirname: '/', module, require: (name) => dependencies[name], console });

@@ -34,6 +34,7 @@ async function getLoginSession(req) {
   const { expired_at: expiredAt } = session;
 
   if (expiredAt && moment().isAfter(moment(expiredAt))) {
+    login.delete([login.TOKEN, token]).catch(() => {});
     return null;
   }
 
@@ -80,16 +81,24 @@ async function getWebLoggedInUser(req) {
 }
 
 function getToken(req) {
-  let { token } = req.cookies;
+  let { token } = req.cookies || {};
 
   if (!token) {
-    token = req.headers['x-auth-token'];
+    token = req.headers?.['x-auth-token'];
+  }
 
-    if (!token) {
-      return null;
+  if (!token) {
+    const authHeader = req.headers?.authorization;
+    if (typeof authHeader === 'string' && /^Bearer\s+(\S+)$/i.test(authHeader)) {
+      const bearer = authHeader.replace(/^Bearer\s+/i, '').trim();
+      // API keys use the `acode_` prefix and are handled by getApiKeyAuth, not session tokens.
+      if (bearer && !bearer.startsWith('acode_')) {
+        token = bearer;
+      }
     }
   }
-  return token;
+
+  return token || null;
 }
 
 function getPluginSKU(id) {
@@ -214,6 +223,23 @@ function formatAmount(amount, currency) {
   });
 }
 
+function getSessionCookieOptions(req) {
+  const isSecure =
+    !req ||
+    Boolean(
+      req.secure ||
+        req.headers?.['x-forwarded-proto'] === 'https' ||
+        (process.env.NODE_ENV === 'production' && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(req.hostname || '')),
+    );
+
+  return {
+    path: '/',
+    secure: isSecure,
+    httpOnly: true,
+    sameSite: 'lax',
+  };
+}
+
 module.exports = {
   areSameUser,
   getLoginSession,
@@ -226,4 +252,5 @@ module.exports = {
   detectUserCurrency,
   getCountryFromIp,
   formatAmount,
+  getSessionCookieOptions,
 };

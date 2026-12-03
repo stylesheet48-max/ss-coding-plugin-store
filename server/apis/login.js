@@ -4,7 +4,7 @@ const crypto = require('node:crypto');
 const { comparePassword } = require('../password');
 const login = require('../entities/login');
 const user = require('../entities/user');
-const { getLoggedInUser } = require('../lib/helpers');
+const { getLoggedInUser, getToken, getSessionCookieOptions } = require('../lib/helpers');
 const { loginLimiter } = require('../lib/rateLimits');
 const { rejectSignedIn } = require('../lib/guestOnly');
 
@@ -26,62 +26,26 @@ route.get('/', async (req, res) => {
   }
 });
 
-route.post('/', loginLimiter, rejectSignedIn, async (req, res) => {
-  const { email, password } = req.body;
-
-  if (!email || !password) {
-    res.status(400).send({ error: 'Email and password are required.' });
-    return;
-  }
-
-  const userRow = await user.get([user.EMAIL, email]);
-  const ERROR = 'Email or Password is incorrect.';
-
-  if (!userRow.length) {
-    res.status(400).send({ error: ERROR });
-    return;
-  }
-
-  const { id, password: storedPassword } = userRow[0];
-
-  if (!comparePassword(password, storedPassword)) {
-    res.status(400).send({ error: ERROR });
-    return;
-  }
-
-  // use crypto to generate a random token
-  const token = crypto.randomBytes(64).toString('hex');
-  const expiredAt = moment().add(30, 'day').format('YYYY-MM-DD HH:mm:ss.sss');
-
-  try {
-    // store the token in the login table
-    await login.insert([login.USER_ID, id], [login.TOKEN, token], [login.EXPIRED_AT, expiredAt]);
-
-    // set the token in the cookie
-    res.cookie('token', token, {
-      secure: true,
-      httpOnly: true,
-      sameSite: 'lax',
-      maxAge: 1000 * 60 * 60 * 24 * 30,
-    });
-
-    res.send({ message: 'Logged in', token });
-  } catch (error) {
-    res.status(500).send(error.message);
-  }
+route.post('/', loginLimiter, rejectSignedIn, async (_req, res) => {
+  res.status(410).send({ error: 'Email and password login is disabled. Continue with GitHub to sign in.' });
 });
 
 route.delete('/', async (req, res) => {
-  const { token } = req.cookies;
+  const token = typeof getToken === 'function' ? getToken(req) : req.cookies?.token;
+  const cookieOpts =
+    typeof getSessionCookieOptions === 'function'
+      ? getSessionCookieOptions(req)
+      : { path: '/', httpOnly: true, sameSite: 'lax' };
 
   if (!token) {
+    res.clearCookie('token', cookieOpts);
     res.status(400).send({ error: 'Not logged in.' });
     return;
   }
 
   try {
     await login.delete([login.TOKEN, token]);
-    res.clearCookie('token');
+    res.clearCookie('token', cookieOpts);
     res.send({ message: 'Logged out' });
   } catch (error) {
     res.status(500).send(error.message);

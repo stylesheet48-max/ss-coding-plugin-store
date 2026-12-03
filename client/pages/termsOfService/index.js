@@ -27,8 +27,8 @@ export default function TermsOfService() {
       <h2>Purchases</h2>
       <h3>Plugin Purchases</h3>
       <p>
-        You may purchase paid plugins on the Acode platform. Payments for plugin purchases made on the website are processed through{' '}
-        <strong>Razorpay</strong>. Payments made through the Acode mobile app are processed through <strong>Google Play</strong>. By making a
+        You may purchase paid plugins on the SS Coding Plugin Store platform. Payments for plugin purchases made on the website are processed through{' '}
+        <strong>Razorpay</strong>. Payments made through the mobile app are processed through <strong>Google Play</strong>. By making a
         purchase, you agree to the payment terms of the respective payment provider.
       </p>
       <p>

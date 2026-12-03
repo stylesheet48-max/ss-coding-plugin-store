@@ -4,20 +4,8 @@ import vm from 'node:vm';
 import { transformFromAstSync, transformSync, types } from '@babel/core';
 import tag from 'html-tag-js';
 
-import { APP_STORE_URL, PLAY_STORE_CAMPAIGN_URL, TESTFLIGHT_URL } from '../../shared/appLinks';
-
-// Render the real download components without starting the homepage's network requests.
-const names = new Set([
-  'FDROID_URL',
-  'GITHUB_URL',
-  'STORES',
-  'detectPlatform',
-  'HeroDownload',
-  'StoreButton',
-  'DownloadOption',
-  'BetaLink',
-  'ChevronIcon',
-]);
+// Render storefront components without starting homepage network requests.
+const names = new Set(['QUICK_FILTERS', 'StorePluginCard']);
 const { ast } = transformSync(fs.readFileSync('client/pages/home/index.js', 'utf8'), {
   ast: true,
   code: false,
@@ -32,49 +20,55 @@ const { code } = transformFromAstSync(types.file(types.program(declarations)), u
   plugins: ['html-tag-js/jsx/jsx-to-tag.js'],
 });
 
-function renderDownloads(userAgent, maxTouchPoints = 0, iosSource = false) {
-  const components = vm.runInNewContext(`${code}\n({ detectPlatform, HeroDownload, DownloadOption, STORES })`, {
+function loadHomeStoreComponents() {
+  return vm.runInNewContext(`${code}\n({ QUICK_FILTERS, StorePluginCard })`, {
     tag,
-    navigator: { userAgent, maxTouchPoints },
-    isIOSSource: () => iosSource,
-    APP_STORE_URL,
-    PLAY_STORE_CAMPAIGN_URL,
-    TESTFLIGHT_URL,
+    calcRating: (up, down) => `${up}/${up + down}`,
   });
-  return { ...components, hero: components.HeroDownload({ platform: components.detectPlatform() }) };
 }
 
-it.each([
-  ['iPhone', 0, false],
-  ['iPad', 0, false],
-  ['Macintosh', 5, false],
-  ['Macintosh', 0, true],
-])('leads with the App Store for iOS visitors (%s, touch=%s, source=%s)', (...device) => {
-  const { hero } = renderDownloads(...device);
-  const button = hero.querySelector('a.home-btn');
-  expect(button.href).toBe(APP_STORE_URL);
-  expect(button.textContent).toContain('Download on the App Store');
-  expect(hero.textContent).not.toMatch(/coming soon/i);
-  expect(hero.querySelector('[data-scroll-download]')).toBeNull();
-  expect(hero.textContent).not.toContain('Also on');
-  const betaLink = hero.querySelector('a.home-beta-link');
-  expect(betaLink.href).toBe('https://testflight.apple.com/join/qttCCWSb');
-  expect(betaLink.textContent).toContain('Try the beta via TestFlight');
-});
-
-it.each(['Android', 'Macintosh', 'Windows'])('keeps Google Play as the primary download for %s', (userAgent) => {
-  const { hero } = renderDownloads(userAgent);
-  expect(hero.querySelector('a.home-btn').href).toContain('https://play.google.com/store/apps/details?id=com.foxdebug.acodefree');
-  expect(hero.querySelector('[data-scroll-download]').getAttribute('href')).toBe('#download');
-  expect(hero.querySelector('.home-beta-link')).toBeNull();
-});
-
-it('links every store card, including the App Store', () => {
-  const { DownloadOption, STORES } = renderDownloads('iPhone');
-  for (const store of [STORES.appStore, STORES.play, STORES.fdroid, STORES.github]) {
-    const card = DownloadOption({ store, recommended: store === STORES.appStore });
-    expect(card.tagName).toBe('A');
-    expect(card.getAttribute('href')).toBe(store.href);
-    expect(card.textContent).not.toMatch(/soon|your device/i);
+it('provides SS Coding marketplace quick filters linking to /plugins', () => {
+  const { QUICK_FILTERS } = loadHomeStoreComponents();
+  expect(QUICK_FILTERS.length).toBeGreaterThanOrEqual(5);
+  expect(QUICK_FILTERS[0]).toEqual({ label: 'All Plugins', href: '/plugins' });
+  for (const item of QUICK_FILTERS) {
+    expect(item.href).toMatch(/^\/plugins(\?|$)/);
   }
+});
+
+it('renders free and paid storefront plugin cards with direct /plugin/:id links', () => {
+  const { StorePluginCard } = loadHomeStoreComponents();
+
+  const freeCard = StorePluginCard({
+    plugin: {
+      id: 'com.sscoding.prettier',
+      name: 'Prettier Formatter',
+      author: 'SS Coding',
+      version: '1.2.0',
+      downloads: 420,
+      price: 0,
+      votes_up: 9,
+      votes_down: 1,
+      supported_editor: 'all',
+    },
+  });
+  expect(freeCard.tagName).toBe('A');
+  expect(freeCard.getAttribute('href')).toBe('/plugin/com.sscoding.prettier');
+  expect(freeCard.querySelector('.store-pill--free')?.textContent).toBe('Free');
+  expect(freeCard.querySelector('.store-pill--editor')?.textContent).toBe('Universal');
+
+  const paidCard = StorePluginCard({
+    plugin: {
+      id: 'com.sscoding.propack',
+      name: 'Pro Theme Pack',
+      author: 'Studio',
+      version: '2.0.0',
+      downloads: 80,
+      price: 99,
+      currencySymbol: '₹',
+      supported_editor: 'cm',
+    },
+  });
+  expect(paidCard.querySelector('.store-pill--paid')?.textContent.replace(/\s+/g, '')).toBe('₹99');
+  expect(paidCard.querySelector('.store-pill--editor')?.textContent.trim()).toBe('CM');
 });

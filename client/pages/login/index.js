@@ -1,25 +1,37 @@
 import './style.scss';
-import AjaxForm from 'components/ajaxForm';
-import alert from 'components/dialogs/alert';
-import Input from 'components/input';
-import OAuthButton from 'components/oauthButton';
 import Reactive from 'html-tag-js/reactive';
 import Ref from 'html-tag-js/ref';
 import { clearAccountRedirect, getAccountRedirect } from 'lib/appSource';
-import background from 'lib/background';
-import { getLoggedInUser, invalidateLoggedInUser, loadingEnd, loadingStart, withRedirect } from 'lib/helpers';
+import { getLoggedInUser, withRedirect } from 'lib/helpers';
 import Router from 'lib/Router';
+import logo from 'res/logo.svg';
 import AppSignIn from './appSignIn';
 
 export default async function Login({ redirect }) {
   redirect = getAccountRedirect(redirect);
   const errorText = Reactive('');
   const successText = Reactive('');
-  const button = Ref();
-  const canvas = Ref();
+  const setupNotice = Reactive('');
+  const setupNoticeRef = Ref();
+  const errorBoxRef = Ref();
+  const successBoxRef = Ref();
+  const githubButton = Ref();
   const search = new URLSearchParams(window.location.search);
   const oauthRedirect = redirect === 'app' ? withRedirect('/login', 'app') : redirect;
-  if (search.get('accountDeleted') === '1') successText.value = 'Your account has been deleted.';
+  const authUrl = oauthRedirect ? `/oauth/github?redirect=${encodeURIComponent(oauthRedirect)}` : '/oauth/github';
+
+  const setError = (msg) => {
+    errorText.value = msg || '';
+    if (errorBoxRef.el) errorBoxRef.el.hidden = !msg;
+  };
+  const setSuccess = (msg) => {
+    successText.value = msg || '';
+    if (successBoxRef.el) successBoxRef.el.hidden = !msg;
+  };
+
+  if (search.get('accountDeleted') === '1') {
+    successText.value = 'Your SS Coding account has been deleted.';
+  }
 
   try {
     const user = await getLoggedInUser({ force: true });
@@ -29,108 +41,92 @@ export default async function Login({ redirect }) {
       window.location.replace(redirect || '/');
       return null;
     }
-  } catch (error) {
-    return <div>{error.message}</div>;
+  } catch {
+    errorText.value = 'Unable to verify your current session. Check your connection and try signing in again.';
   }
 
   const linkError = search.get('error');
   if (linkError) {
-    alert('Error', linkError, () => {
-      search.delete('error');
-      const newSearch = search.toString();
-      Router.loadUrl(`${location.pathname}${newSearch ? `?${newSearch}` : ''}`);
-    });
+    errorText.value = linkError;
+    search.delete('error');
+    const newSearch = search.toString();
+    history.replaceState(history.state, '', `${location.pathname}${newSearch ? `?${newSearch}` : ''}`);
   }
 
-  canvas.onref = () => background(canvas.el);
+  checkOAuthConfiguration();
 
   return (
     <section id='user-login'>
-      <canvas ref={canvas} id='background' />
-      <AjaxForm
-        className='glass user-form'
-        loading={onloadstart}
-        loadingEnd={(form) => loadingEnd(form, 'Sign in')}
-        onloadend={onloadend}
-        onerror={onerror}
-        action='/api/login'
-        autofill={false}
-        method='post'
-      >
-        <div className='glass-layer-1' />
-        <div className='glass-layer-2' />
-        <div className='glass-layer-3' />
-        <h1>
-          <span className='icon login' /> Sign in to Acode
-        </h1>
-        <Input type='email' name='email' label='Email' placeholder='e.g. john@gmail.com' />
-        <Input type='password' name='password' label='Password' placeholder='Password' autocomplete='current-password' />
+      <div className='glass login-card'>
+        <div className='login-brand'>
+          <img src={logo} alt='SS Coding' width='56' height='56' />
+          <span className='login-badge'>GitHub Developer Auth</span>
+        </div>
 
-        <span className='success'>{successText}</span>
-        <span className='error'>{errorText}</span>
-        <button ref={button} type='submit'>
-          Sign in
+        <h1>Sign in to SS Coding</h1>
+        <p className='login-subtitle'>
+          Continue with your GitHub account to sign in, publish plugins, and sync your developer profile across web and Android.
+        </p>
+
+        <div ref={setupNoticeRef} className='login-setup-notice' role='status' hidden>
+          <span className='icon info' aria-hidden='true' />
+          <div>{setupNotice}</div>
+        </div>
+
+        <div ref={errorBoxRef} className='login-feedback login-feedback--error' role='alert' hidden={!errorText.value}>
+          <span className='icon warning' aria-hidden='true' />
+          <span>{errorText}</span>
+        </div>
+
+        <div ref={successBoxRef} className='login-feedback login-feedback--success' role='status' hidden={!successText.value}>
+          <span className='icon check_circle' aria-hidden='true' />
+          <span>{successText}</span>
+        </div>
+
+        <button
+          ref={githubButton}
+          type='button'
+          className='github-signin-btn'
+          onclick={() => {
+            setError('');
+            setSuccess('Redirecting to GitHub authorization…');
+            if (githubButton.el) {
+              githubButton.el.disabled = true;
+              githubButton.el.classList?.add('loading');
+              const label = githubButton.el.querySelector?.('.github-signin-label');
+              if (label) label.textContent = 'Connecting to GitHub…';
+            }
+            window.location = authUrl;
+          }}
+        >
+          <span className='icon github' aria-hidden='true' />
+          <span className='github-signin-label'>Continue with GitHub</span>
         </button>
-        <div className='oauth-section'>
-          <div className='divider'>
-            <span>or continue with</span>
-          </div>
-          <div className='oauth-buttons'>
-            <OAuthButton provider='github' redirectUrl={oauthRedirect} />
-            <OAuthButton provider='google' redirectUrl={oauthRedirect} />
-            <OAuthButton provider='apple' redirectUrl={oauthRedirect} />
-          </div>
+
+        <div className='login-meta-note'>
+          <span className='icon verified' aria-hidden='true' />
+          <span>New and existing accounts are authenticated securely through GitHub OAuth only.</span>
         </div>
-        <div style={{ margin: 'auto' }}>
-          <a className='link' href={withRedirect('/register', redirect)}>
-            Create Account
-          </a>
-          &nbsp;|&nbsp;
-          <a className='link' href={withRedirect('/change-password?mode=reset', redirect)}>
-            Forgot password?
-          </a>
-        </div>
-      </AjaxForm>
+
+        <p className='login-legal'>
+          By continuing, you agree to our <a href='/terms'>Terms of Service</a> and <a href='/policy'>Privacy Policy</a>.
+        </p>
+      </div>
     </section>
   );
 
-  function onloadstart(form) {
-    loadingStart(form, errorText, successText);
-  }
-
-  function onloadend(data) {
-    if (data.error) {
-      onerror(data.error);
-      return;
+  async function checkOAuthConfiguration() {
+    try {
+      const response = await fetch('/oauth/status', { headers: { Accept: 'application/json' } });
+      if (!response.ok) return;
+      const data = await response.json();
+      if (data && data.github === false) {
+        const callbackUrl = `${location.origin}/oauth/github/callback`;
+        setupNotice.value = `GitHub OAuth is not configured on this server yet. Create a GitHub OAuth App with callback URL ${callbackUrl} and set GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, and GITHUB_CALLBACK_URL in .env, then restart the server.`;
+        setupNoticeRef.el?.removeAttribute?.('hidden');
+      }
+    } catch {
+      // Ignore network status probe failure; OAuth endpoint still validates configuration on submit.
     }
-
-    invalidateLoggedInUser();
-    clearAccountRedirect();
-    if (redirect === 'app') {
-      window.location.replace(withRedirect('/login', 'app'));
-    } else {
-      redirectAfterDone();
-    }
-  }
-
-  function onerror(error) {
-    if (button.el) {
-      button.el.disabled = false;
-    }
-    successText.value = '';
-    errorText.value = error.message || error;
-  }
-
-  function redirectAfterDone() {
-    if (button.el) {
-      button.el.disabled = true;
-    }
-
-    errorText.value = '';
-    successText.value = 'Login successful. Redirecting...';
-
-    setTimeout(() => {
-      window.location.replace(redirect || '/');
-    }, 1000);
   }
 }

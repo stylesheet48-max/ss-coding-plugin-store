@@ -24,6 +24,8 @@ const { isModeKeywordSafe, validateModeRegex } = require('../lib/modeRegex');
 const { pluginUploadLimiter, pluginAdminLimiter, pluginScanReadLimiter } = require('../lib/rateLimits');
 const { LICENSES, normalizeLicense } = require('../lib/pluginLicense');
 const { pluginSearchWhere, pluginSearchRank, isPluginStatusFilter } = require('../lib/pluginSearch');
+const { enrichPluginMetadata, getPluginPackageStats } = require('../lib/pluginPackageMeta');
+const { getPublicOrigin, publicUrl } = require('../lib/publicMetadata');
 const db = require('../lib/db');
 const { safeRepositoryUrl } = require('../../shared/repositoryUrl');
 const {
@@ -221,6 +223,15 @@ router.get('/owned/:sku', async (req, res) => {
       return;
     }
 
+    const isApproved = row.status === Plugin.STATUS_APPROVED;
+    if (!isApproved) {
+      const loggedInUser = await getLoggedInUser(req);
+      if (!loggedInUser?.isAdmin && loggedInUser?.id !== row.user_id) {
+        res.status(404).send({ error: 'Not found' });
+        return;
+      }
+    }
+
     res.send(row);
   } catch (error) {
     res.status(500).send({ error: error.message });
@@ -231,6 +242,15 @@ router.get('/download/:id', async (req, res) => {
   try {
     const { id } = req.params;
     const { device, token, package: packageName } = req.query;
+    const pluginsRoot = path.resolve(__dirname, '../../data/plugins');
+    let zipFilePath;
+    try {
+      zipFilePath = fileInDir(pluginsRoot, `${id}.zip`);
+    } catch {
+      res.status(400).send({ error: 'Invalid plugin ID' });
+      return;
+    }
+
     const [row] = await Plugin.get([Plugin.ID, id]);
     if (!row) {
       res.status(404).send({ error: 'Not found' });
@@ -248,6 +268,17 @@ router.get('/download/:id', async (req, res) => {
       return;
     }
 
+    const sendValidatedZip = () => {
+      const stats = getPluginPackageStats(row.id, pluginsRoot);
+      const setHeader = typeof res.setHeader === 'function' ? res.setHeader.bind(res) : res.set?.bind(res);
+      if (setHeader) {
+        setHeader('X-Plugin-Id', String(row.id));
+        if (row.version) setHeader('X-Plugin-Version', String(row.version));
+        if (stats.sha256) setHeader('X-Plugin-Sha256', stats.sha256);
+      }
+      res.sendFile(zipFilePath);
+    };
+
     if (row.price && !loggedInUser?.isAdmin) {
       // Check for user-linked purchase (Razorpay or any provider)
       if (loggedInUser) {
@@ -262,7 +293,7 @@ router.get('/download/:id', async (req, res) => {
         if (userOrder) {
           const purchaseValid = await verifyPurchase(userOrder, row);
           if (purchaseValid) {
-            res.sendFile(path.resolve(__dirname, '../../data/plugins', `${id}.zip`));
+            sendValidatedZip();
             await recordDownload(id, device, clientIp, packageName || 'web');
             return;
           }
@@ -328,7 +359,7 @@ router.get('/download/:id', async (req, res) => {
       }
     }
 
-    res.sendFile(path.resolve(__dirname, '../../data/plugins', `${id}.zip`));
+    sendValidatedZip();
     await recordDownload(id, device, clientIp, packageName);
   } catch (error) {
     res.status(500).send({ error: error.message });
@@ -403,10 +434,16 @@ router.get('/check-update/:id/:version', async (req, res) => {
       return;
     }
 
+    const stats = getPluginPackageStats(row.id);
+
     // Only approved versions are offered to installed copies.
     res.send({
       update: row.status === Plugin.STATUS_APPROVED && isVersionGreater(row.version, version),
       version: row.version,
+      sha256: stats.sha256,
+      package_size: stats.packageSize,
+      min_version_code: Number(row.min_version_code ?? -1),
+      supported_editor: row.supported_editor || 'cm',
     });
   } catch (error) {
     res.status(500).send({ error: error.message });
@@ -503,7 +540,6 @@ router.get('{/:pluginId}', async (req, res) => {
       columns.push(Plugin.CONTRIBUTORS);
       columns.push(Plugin.DESCRIPTION);
       columns.push(Plugin.AUTHOR_EMAIL);
-      columns.push(Plugin.AUTHOR_GITHUB);
       columns.push(Plugin.AUTHOR_GITHUB);
       columns.push(Plugin.STATUS);
       columns.push(Plugin.STATUS_TEXT);
@@ -657,7 +693,10 @@ router.get('{/:pluginId}', async (req, res) => {
         row.status_text = undefined;
       }
 
-      res.send(row);
+      const origin = req.get?.('host')
+        ? `${(req.headers['x-forwarded-proto'] || req.protocol || 'https').split(',')[0].trim()}://${req.get('host')}`
+        : getPublicOrigin();
+      res.send(enrichPluginMetadata(row, { origin }));
       return;
     }
 
@@ -900,7 +939,7 @@ router.post('/', pluginUploadLimiter, async (req, res) => {
     });
     notifyAdmins(
       'New plugin waiting for approval',
-      `A new plugin <a href='https://acode.app/plugin/${pluginId}'><strong>${escapeHtml(name)}</strong></a> is waiting for approval.${apiKey ? ' It was submitted with an API key.' : ''}${scanSummaryHtml(decision)}`,
+      `A new plugin <a href='${publicUrl(`/plugin/${encodeURIComponent(pluginId)}`)}'><strong>${escapeHtml(name)}</strong></a> is waiting for approval.${apiKey ? ' It was submitted with an API key.' : ''}${scanSummaryHtml(decision)}`,
     );
   } catch (error) {
     console.error('Error uploading plugin:', error);
@@ -1350,8 +1389,8 @@ router.post('/scans/:scanId/review', pluginAdminLimiter, async (req, res) => {
       subject: action === 'approve' ? 'Plugin update approved' : 'Plugin update rejected',
       html:
         action === 'approve'
-          ? `Version ${escapeHtml(scan.version)} of <a href='https://acode.app/plugin/${pluginId}'><strong>${escapeHtml(plugin.name)}</strong></a> was approved and is now available.`
-          : `Version ${escapeHtml(scan.version)} of <a href='https://acode.app/plugin/${pluginId}'><strong>${escapeHtml(plugin.name)}</strong></a> was rejected after review.${
+          ? `Version ${escapeHtml(scan.version)} of <a href='${publicUrl(`/plugin/${encodeURIComponent(pluginId)}`)}'><strong>${escapeHtml(plugin.name)}</strong></a> was approved and is now available.`
+          : `Version ${escapeHtml(scan.version)} of <a href='${publicUrl(`/plugin/${encodeURIComponent(pluginId)}`)}'><strong>${escapeHtml(plugin.name)}</strong></a> was rejected after review.${
               reason ? `<br><em><strong>Reason</strong> ${escapeHtml(reason)}</em>` : ''
             }`,
     });
@@ -1384,7 +1423,7 @@ router.patch('/', async (req, res) => {
       const [{ user_id: userId, name: pluginName, id: pluginID }] = await Plugin.get([Plugin.USER_ID, Plugin.ID, Plugin.NAME], [Plugin.ID, id]);
       const [{ email, name }] = await User.get([User.EMAIL, User.NAME], [User.ID, userId]);
       const subject = status === 'approve' ? 'Plugin Approved' : 'Plugin Rejected';
-      let message = `Your <a href='https://acode.app/plugin/${pluginID}'><strong>${pluginName}</strong></a> plugin for Acode editor`;
+      let message = `Your <a href='${publicUrl(`/plugin/${encodeURIComponent(pluginID)}`)}'><strong>${pluginName}</strong></a> plugin for SS Coding`;
 
       if (status === 'approve') {
         message += ' has been approved, and is now available on the plugin store.';
@@ -1493,6 +1532,17 @@ async function exploreZip(file) {
   // Create a new JSZip instance for each request to avoid caching issues
   const zip = new JSZip();
   await zip.loadAsync(file);
+
+  const entryNames = Object.keys(zip.files);
+  if (entryNames.length > 2500) {
+    throw new Error('Plugin archive exceeds maximum allowed entry count (2500).');
+  }
+  for (const name of entryNames) {
+    const normalized = String(name).replace(/\\/g, '/');
+    if (normalized.includes('\0') || normalized.startsWith('/') || normalized.split('/').includes('..')) {
+      throw new Error(`Unsafe archive path detected: ${name}`);
+    }
+  }
 
   const pluginJsonFile = zip.file('plugin.json');
   if (!pluginJsonFile) {
@@ -1963,11 +2013,11 @@ function notifyApiKeyUse(apiKey, req, { subject, summary }) {
 function apiKeyUseHtml(apiKey, req) {
   const { name, token_prefix: prefix } = apiKey.key;
   return `<p>This was done with your API key <strong>${escapeHtml(name)}</strong> (${escapeHtml(prefix)}…) from IP address ${escapeHtml(req.ip)} at ${new Date().toUTCString()}.</p>
-<p>If this wasn't you, revoke the key now at <a href='https://acode.app/api-keys'>acode.app/api-keys</a> and change your password.</p>`;
+<p>If this wasn't you, revoke the key now at <a href='${publicUrl('/api-keys')}'>${publicUrl('/api-keys').replace(/^https?:\/\//, '')}</a>.</p>`;
 }
 
 function pluginLink(pluginId, name) {
-  return `<a href='https://acode.app/plugin/${encodeURIComponent(pluginId)}'><strong>${escapeHtml(name)}</strong></a>`;
+  return `<a href='${publicUrl(`/plugin/${encodeURIComponent(pluginId)}`)}'><strong>${escapeHtml(name)}</strong></a>`;
 }
 
 function escapeHtml(value) {
@@ -1975,7 +2025,7 @@ function escapeHtml(value) {
 }
 
 function validatePlugin(json, icon, readmeFile) {
-  if (!json) {
+  if (!json || typeof json !== 'object' || Array.isArray(json)) {
     throw new Error('Missing plugin.json file.');
   }
 
@@ -1988,6 +2038,11 @@ function validatePlugin(json, icon, readmeFile) {
   }
 
   const { name, version, main, license, contributors, keywords, repository } = json;
+  if (typeof json.id !== 'string') {
+    throw new Error(
+      'Invalid plugin ID! Valid ID should start with an alphabet, should be of length 4-50 and should contain only alphanumeric characters, dot and underscore.',
+    );
+  }
   const id = json.id.toLowerCase();
 
   if (!ID_REGEX.test(id) || badWords.includes(id)) {

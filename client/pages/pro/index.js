@@ -11,8 +11,8 @@ export default async function Pro({ redirect }) {
   if (isIOSSource())
     return (
       <section>
-        <h1>Acode Pro</h1>
-        <p>Purchase or restore Acode Pro in the app under Settings.</p>
+        <h1>SS Coding Pro</h1>
+        <p>Purchase or restore Pro supporter features inside the app under Settings.</p>
       </section>
     );
   const statusRef = Ref();
@@ -35,10 +35,10 @@ export default async function Pro({ redirect }) {
       <div className='pro-hero'>
         <span className='pro-badge-label'>One-time purchase</span>
         <h1>
-          Support <span className='highlight'>Acode</span>
+          Support <span className='highlight'>SS Coding</span>
         </h1>
         <p className='subtitle'>
-          Acode is a free, open-source code editor built for mobile developers. Your purchase helps fund development and maintenance.
+          SS Coding is an extensible mobile IDE powered by community plugins. Your contribution helps support development and infrastructure.
         </p>
       </div>
 
@@ -70,7 +70,7 @@ export default async function Pro({ redirect }) {
         {process.env.RAZORPAY_ENABLED && (
           <div className='website-purchase-info' style={{ justifyContent: 'center', marginBottom: '16px' }}>
             <span className='icon info' />
-            Purchases made via website are supported in Acode v1.12.0 and above.
+            Purchases made via website sync automatically with your SS Coding account.
           </div>
         )}
         {renderAction()}
@@ -142,7 +142,7 @@ export default async function Pro({ redirect }) {
    */
   function onSuccess(action) {
     if (redirect === 'app') {
-      window.location = `acode://pro/${action}/`;
+      window.location = `sscoding://pro/${action}/`;
       return;
     }
 

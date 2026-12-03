@@ -16,13 +16,13 @@ export default async function Sponsors() {
         </h1>
         <p className='subtitle'>
           {allSponsorsExpired ? 'These people and companies previously supported ' : 'These people and companies support '}
-          <span className='highlight'>Acode</span>.
+          <span className='highlight'>SS Coding</span>.
         </p>
       </div>
 
       <div className='sponsors-grid-section'>
         {sponsors.length === 0 ? (
-          <p className='empty-state'>Be the first to sponsor Acode!</p>
+          <p className='empty-state'>Be the first to sponsor SS Coding!</p>
         ) : (
           TIER_ORDER.map((tier) => {
             const tierSponsors = sponsors.filter((s) => s.tier === tier);

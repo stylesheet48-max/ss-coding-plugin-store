@@ -3,7 +3,7 @@ const vm = require('node:vm');
 const aiOAuthCallback = require('../../server/lib/aiOAuthCallback');
 
 const state = 's'.repeat(43);
-const callbackUrl = 'acode://ai-agent/oauth/openrouter';
+const callbackUrl = 'sscoding://ai-agent/oauth/openrouter';
 
 function response() {
   const res = { set: vi.fn(), type: vi.fn(), send: vi.fn() };
@@ -59,7 +59,7 @@ describe('AI OAuth callback', () => {
         ['state', state],
         ['code', code],
       ]);
-      expect(status.textContent).toBe('Returning to Acode…');
+      expect(status.textContent).toBe('Returning to SS Coding…');
       expect(location.replace).toHaveBeenCalledWith(link.href);
     },
   );

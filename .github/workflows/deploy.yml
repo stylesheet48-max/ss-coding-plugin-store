@@ -1,32 +1,76 @@
-name: Update Dev Server
-run-name: acode.app/main - ${{ github.run_number }}
+name: Verify & Deploy SS Coding Plugin Store
+run-name: ss-coding-store/main - ${{ github.run_number }}
 on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - '**'
 
 jobs:
-  Deploy:
+  verify:
+    name: Build & Test Store
     runs-on: ubuntu-latest
-
+    timeout-minutes: 25
     steps:
-      - name: Deploy
-        uses: appleboy/ssh-action@master
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build production web bundle
+        run: npm run build
+
+      - name: Run unit test suite
+        run: npx vitest run --maxWorkers=4 --testTimeout=30000
+
+  deploy:
+    name: Deploy to cPanel / Node Host
+    needs: verify
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check deployment secrets
+        id: check_secrets
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+        run: |
+          if [ -n "$SSH_HOST" ] && [ -n "$SSH_USER" ] && [ -n "$SSH_KEY" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Notice: SSH_HOST/SSH_USER/SSH_KEY secrets not configured; skipping SSH deploy step."
+          fi
+
+      - name: Deploy over SSH (cPanel Passenger or PM2)
+        if: steps.check_secrets.outputs.enabled == 'true'
+        uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           passphrase: ${{ secrets.SSH_PASSPHRASE }}
+          port: ${{ secrets.SSH_PORT || 22 }}
           script: |
-            export PATH="/home/${{ secrets.SSH_USER }}/.nvm/versions/node/v24.16.0/bin/:$PATH"
-            if ! command -v git &> /dev/null
-            then
-              sudo apt-get update
-              sudo apt-get install -y git
-            fi
-            cd ~/sites/acode.app
-            git restore .
-            git pull
-            npm install
+            set -e
+            DEPLOY_DIR="${{ secrets.DEPLOY_PATH || '~/sscoding-plugin-store' }}"
+            eval cd "$DEPLOY_DIR"
+            git pull --ff-only
+            npm ci --omit=dev --no-audit --no-fund || npm install --no-audit --no-fund
             npm run build
-            pm2 restart acode.app
+            mkdir -p tmp
+            if command -v pm2 >/dev/null 2>&1 && [ -n "${{ vars.PM2_APP_NAME }}" ]; then
+              pm2 restart "${{ vars.PM2_APP_NAME }}"
+            else
+              touch tmp/restart.txt
+            fi

@@ -22,15 +22,15 @@
     }
 
     h1 {
-      font-size: clamp(2.2rem, 5vw, 3.4rem);
-      font-weight: 500;
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
+      font-weight: 800;
       line-height: 1.1;
       margin-bottom: 16px;
-      letter-spacing: -0.05em;
-      color: #fff;
+      letter-spacing: -0.04em;
+      color: var(--page-text);
 
       .highlight {
-        background: linear-gradient(135deg, #f59e0b, #f97316);
+        background: linear-gradient(135deg, var(--ss-accent), var(--ss-accent-cyan));
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
@@ -38,8 +38,8 @@
     }
 
     .subtitle {
-      color: rgba(255, 255, 255, 0.6);
-      font-size: 1.1rem;
+      color: var(--page-muted);
+      font-size: 1.05rem;
       line-height: 1.7;
       max-width: 520px;
       margin: 0 auto;
@@ -53,16 +53,17 @@
     margin-bottom: 50px;
 
     .perk-card {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: var(--ss-surface);
+      border: 1px solid var(--ss-border);
       border-radius: 16px;
       padding: 28px 20px;
       text-align: center;
+      box-shadow: var(--ss-shadow-sm);
       transition: all 0.3s ease;
 
       &:hover {
-        background: rgba(255, 255, 255, 0.06);
-        border-color: rgba(245, 158, 11, 0.3);
+        background: var(--ss-surface-elevated);
+        border-color: var(--ss-border-strong);
         transform: translateY(-4px);
       }
 
@@ -70,7 +71,7 @@
         width: 48px;
         height: 48px;
         border-radius: 12px;
-        background: rgba(245, 158, 11, 0.1);
+        background: var(--ss-accent-soft);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -78,20 +79,20 @@
 
         .icon {
           font-size: 1.3rem;
-          color: #f59e0b;
+          color: var(--ss-accent);
         }
       }
 
       h3 {
-        font-size: 0.95rem;
-        font-weight: 600;
+        font-size: 0.98rem;
+        font-weight: 700;
         margin-bottom: 8px;
-        color: rgba(255, 255, 255, 0.9);
+        color: var(--page-text);
       }
 
       p {
-        font-size: 0.8rem;
-        color: rgba(255, 255, 255, 0.5);
+        font-size: 0.85rem;
+        color: var(--page-muted);
         line-height: 1.5;
         margin: 0;
       }
@@ -266,10 +267,10 @@
   .pro-footer-note {
     text-align: center;
     padding-top: 24px;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    border-top: 1px solid var(--ss-border);
 
     p {
-      color: rgba(255, 255, 255, 0.35);
+      color: var(--page-faint);
       font-size: 0.8rem;
       line-height: 1.8;
       margin: 0;

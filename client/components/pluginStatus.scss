@@ -3,22 +3,23 @@
   align-items: center;
 
   .approved {
-    --status-color: #3f9;
+    --status-color: #059669;
   }
   .pending {
-    --status-color: #39f;
+    --status-color: #2563eb;
   }
   .rejected, .deleted {
-    --status-color: #f87171;
+    --status-color: #dc2626;
   }
 
   .plugin-status-badge {
-    padding: 5px 9px;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: 6px;
-    background: rgba(255, 255, 255, 0.04);
+    padding: 5px 10px;
+    border: 1px solid var(--ss-border);
+    border-radius: 999px;
+    background: #ffffff;
     color: var(--status-color);
     font-size: 12px;
+    font-weight: 600;
     white-space: nowrap;
   }
 
@@ -70,13 +71,14 @@
   margin: auto;
   padding: 0;
   border: 1px solid var(--page-line);
-  border-radius: 16px;
-  background: #1c1f27;
+  border-radius: 18px;
+  background: var(--ss-surface-elevated, #ffffff);
   color: var(--page-text);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--ss-shadow-lg, 0 24px 56px rgba(15, 23, 42, 0.18));
 
   &::backdrop {
-    background: rgba(0, 0, 0, 0.65);
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(4px);
   }
   [hidden] {
     display: none !important;

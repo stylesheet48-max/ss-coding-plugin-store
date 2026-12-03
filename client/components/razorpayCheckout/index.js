@@ -53,7 +53,7 @@ const RAZORPAY_CONFIG = {
     backdrop_color: 'rgba(15, 23, 42, 0.8)',
   },
   branding: {
-    name: 'Acode Plugin Store',
+    name: 'SS Coding Plugin Store',
     image: '/logo-512.png',
   },
 };

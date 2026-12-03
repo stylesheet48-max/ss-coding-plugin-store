@@ -81,7 +81,7 @@ export default async function Orders() {
       try {
         if (!order.razorpayOrderId) {
           hideLoading();
-          alert('ORDER DETAILS', `Acode Pro purchased on ${moment(order.createdAt).format('DD MMMM YYYY')}.`);
+          alert('ORDER DETAILS', `SS Coding Pro purchased on ${moment(order.createdAt).format('DD MMMM YYYY')}.`);
           return;
         }
 
@@ -104,7 +104,7 @@ export default async function Orders() {
 
         body.append(
           <div className='order-detail-item'>
-            <strong>{order.productType === 'acode_pro' ? 'Acode Pro' : detail.pluginName}</strong>
+            <strong>{order.productType === 'acode_pro' ? 'SS Coding Pro' : detail.pluginName}</strong>
           </div>,
         );
 
@@ -126,7 +126,7 @@ export default async function Orders() {
               className='refund-button'
               onclick={async () => {
                 if (order.productType === 'acode_pro') {
-                  const ok = await confirm('REFUND', 'Are you sure you want to refund Acode Pro?');
+                  const ok = await confirm('REFUND', 'Are you sure you want to refund SS Coding Pro?');
                   if (!ok) return;
                   const res = await fetch('/api/razorpay/refund-pro', { method: 'POST' }).then((r) => r.json());
                   if (res.success) {
@@ -186,7 +186,7 @@ export default async function Orders() {
       <tr className='order-row' onclick={handleView}>
         <td className='order-plugin'>
           <span className={`icon ${icon}`} />
-          <span>{order.productType === 'acode_pro' ? 'Acode Pro' : displayName}</span>
+          <span>{order.productType === 'acode_pro' ? 'SS Coding Pro' : displayName}</span>
         </td>
         <td className='order-amount'>
           {order.currencySymbol}
@@ -244,7 +244,7 @@ export default async function Orders() {
         <p>
           Orders show <strong>Pending</strong> while your bank is processing the payment. Payments are usually confirmed automatically. This can take
           up to a few hours depending on your bank. If you see <strong>Failed</strong>, no money was deducted and you can try again. For other issues,
-          contact us at <a href='/contact'>acode.app/contact</a>.
+          contact us at <a href='/contact'>our support page</a>.
         </p>
       </div>
     </section>

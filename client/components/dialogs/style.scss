@@ -26,29 +26,27 @@
     left: 0;
     height: 100%;
     width: 100%;
-    background-color: rgba(0, 0, 0, 0.5);
-    opacity: 0.8;
+    background-color: rgba(15, 23, 42, 0.4);
+    backdrop-filter: blur(4px);
+    opacity: 1;
     z-index: 0;
     transition: opacity 0.2s ease-in-out;
     animation: opacity 0.2s ease-in-out;
 
     @keyframes opacity {
-      0% {
-        opacity: 0;
-      }
-      100% {
-        opacity: 0.8;
-      }
+      0% { opacity: 0; }
+      100% { opacity: 1; }
     }
   }
 
   .dialog-box {
-    background-color: #1c1f27;
-    color: var(--page-text, #f1f2f4);
-    border: 1px solid var(--page-line, rgba(255, 255, 255, 0.08));
-    border-radius: 16px;
-    box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.5);
-    min-width: 200px;
+    background-color: var(--ss-surface-elevated, #ffffff);
+    color: var(--page-text, #0f172a);
+    border: 1px solid var(--page-line);
+    border-radius: 18px;
+    box-shadow: var(--ss-shadow-lg, 0 24px 56px rgba(15, 23, 42, 0.16));
+    min-width: 240px;
+    max-width: min(440px, calc(100vw - 32px));
     z-index: 1;
     transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     animation: scale 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);

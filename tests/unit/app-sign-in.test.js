@@ -61,33 +61,31 @@ it.each(['', 'Sign-in was cancelled. Please try again.'])(
   },
 );
 
-it('returns a fresh email sign-in to confirmation while preserving app and OAuth context', async () => {
+it('preserves app and PKCE context on the Continue with GitHub action', async () => {
   helpers.getLoggedInUser.mockResolvedValue(null);
+  request.mockResolvedValueOnce({ ok: true, json: async () => ({ github: true }) });
   const page = await load('index')({ redirect: 'app' });
   expect(sessionStorage.getItem('redirect')).toBeNull();
-  const form = find(page, (node) => node.tagName === 'form');
-  const oauth = find(page, (node) => node.provider === 'google');
-  expect(new URL(oauth.redirectUrl, location.href).searchParams.get('challenge')).toBe('ChallengeValue');
-  form.onloadend({ message: 'Logged in' });
-  expect(sessionStorage.getItem('redirect')).toBeNull();
-  expect(helpers.invalidateLoggedInUser).toHaveBeenCalledOnce();
-  expect(replace).toHaveBeenCalledOnce();
-  expect(new URL(replace.mock.calls[0][0], location.href).search).toContain('redirect=app');
-  expect(replace.mock.calls[0][0]).toContain('state=StateValue');
-  expect(request).not.toHaveBeenCalled();
+  const githubBtn = find(page, (node) => node.className === 'github-signin-btn');
+  expect(githubBtn).toBeDefined();
+  expect(find(page, (node) => node.type === 'email')).toBeUndefined();
+  expect(find(page, (node) => node.type === 'password')).toBeUndefined();
+  githubBtn.onclick();
+  expect(window.location).toMatch(/^\/oauth\/github\?redirect=/);
+  const redirectParam = new URL(`https://sscoding.local${window.location}`).searchParams.get('redirect');
+  expect(redirectParam).toContain('redirect=app');
+  expect(redirectParam).toContain('challenge=ChallengeValue');
+  expect(redirectParam).toContain('state=StateValue');
+  expect(request).toHaveBeenCalledWith('/oauth/status', expect.any(Object));
+  expect(request).not.toHaveBeenCalledWith(expect.stringContaining('/api/user/'), expect.anything());
 });
 
-it.each([user, null])('does not resurrect stored app handoffs during ordinary website sign-in (%j)', async (sessionUser) => {
-  vi.useFakeTimers();
+it('redirects an already signed-in website visitor away from /login without resurrecting app handoffs', async () => {
   location.search = '';
   sessionStorage.setItem('redirect', 'app');
-  helpers.getLoggedInUser.mockResolvedValue(sessionUser);
+  helpers.getLoggedInUser.mockResolvedValue(user);
   const page = await load('index')({});
-  if (sessionUser) expect(page).toBeNull();
-  else {
-    find(page, (node) => node.tagName === 'form').onloadend({ message: 'Logged in' });
-    await vi.advanceTimersByTimeAsync(1000);
-  }
+  expect(page).toBeNull();
   expect(replace).toHaveBeenCalledWith('/');
   expect(sessionStorage.getItem('redirect')).toBeNull();
   expect(request).not.toHaveBeenCalled();
@@ -127,9 +125,9 @@ it.each([
   finish(Response.json(flow === 'app-code' ? { code: 'fixture-code' } : { token: 'fixture-token' }));
   await pending;
   const callback = androidPackage
-    ? `intent://auth/callback?code=fixture-code&state=StateValue#Intent;scheme=acode;package=${androidPackage};end`
-    : 'acode://auth/callback?code=fixture-code&state=StateValue';
-  expect(replace).toHaveBeenCalledWith(flow === 'app-code' ? callback : 'acode://user/login/fixture-token');
+    ? `intent://auth/callback?code=fixture-code&state=StateValue#Intent;scheme=sscoding;package=${androidPackage};end`
+    : 'sscoding://auth/callback?code=fixture-code&state=StateValue';
+  expect(replace).toHaveBeenCalledWith(flow === 'app-code' ? callback : 'sscoding://user/login/fixture-token');
 });
 
 it('rejects an unrecognized Android target before issuing a code', async () => {
@@ -179,7 +177,7 @@ it('shows rate-limit feedback and enables retry after a failed handoff', async (
   expect(replace).not.toHaveBeenCalled();
   request.mockResolvedValueOnce(Response.json({ code: 'retry-code' }));
   await form.onsubmit({ preventDefault() {} });
-  expect(replace).toHaveBeenCalledWith('acode://auth/callback?code=retry-code&state=StateValue');
+  expect(replace).toHaveBeenCalledWith('sscoding://auth/callback?code=retry-code&state=StateValue');
 });
 
 it('does not pretend to sign out after a network failure and bounds stalled requests', async () => {

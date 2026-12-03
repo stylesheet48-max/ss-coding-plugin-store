@@ -4,12 +4,11 @@ import { showLoading } from 'lib/helpers';
 
 /**
  * @param {object} props
- * @param {'github'|'google'|'apple'} props.provider
- * @param {string} redirectUrl
+ * @param {'github'} [props.provider='github']
+ * @param {string} [props.redirectUrl]
  */
-export default function OAuthButton({ provider, redirectUrl }) {
-  const label = { github: 'GitHub', google: 'Google', apple: 'Apple' }[provider];
-  const authUrl = redirectUrl ? `/oauth/${provider}?redirect=${encodeURIComponent(redirectUrl)}` : `/oauth/${provider}`;
+export default function OAuthButton({ provider = 'github', redirectUrl }) {
+  const authUrl = redirectUrl ? `/oauth/github?redirect=${encodeURIComponent(redirectUrl)}` : '/oauth/github';
   const button = Ref();
 
   return (
@@ -24,9 +23,9 @@ export default function OAuthButton({ provider, redirectUrl }) {
         window.location = authUrl;
       }}
     >
-      <span className={`icon ${provider}`} />
+      <span className='icon github' aria-hidden='true' />
       <p>
-        Continue with <span className='provider'>{label}</span>
+        Continue with <span className='provider'>GitHub</span>
       </p>
     </button>
   );

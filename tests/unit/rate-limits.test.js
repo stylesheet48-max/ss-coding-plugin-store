@@ -66,7 +66,7 @@ it.each([
     expect(res.setHeader).toHaveBeenCalledWith('Retry-After', expect.any(String));
     if (_label === 'plugin stats' && extension !== null) {
       expect(res.type).toHaveBeenCalledWith('image/svg+xml');
-      expect(res.send).toHaveBeenCalledWith(expect.stringContaining('<title>Acode Plugin: rate limited</title>'));
+      expect(res.send).toHaveBeenCalledWith(expect.stringContaining('<title>SS Coding Plugin: rate limited</title>'));
     } else if (_label === 'plugin stats') {
       expect(res.send).toHaveBeenCalledWith({ error: 'Too many requests, please try again later.' });
       expect(res.type).not.toHaveBeenCalled();
