@@ -89,6 +89,8 @@ describe('SS Coding Store API v1, PWA assets, and security integration', () => {
       expect(healthRes.status).toBe(200);
       const health = await healthRes.json();
       expect(health.ok).toBe(true);
+      expect(health.status).toBe('ok');
+      expect(health.database).toBe('connected');
       expect(health.apiVersion).toBe('v1');
       expect(health.authProvider).toBe('github');
       expect(health.androidPackage).toBe('com.stylesheet.sscoding');

@@ -1,4 +1,5 @@
 const { Router } = require('express');
+const db = require('../lib/db');
 const Plugin = require('../entities/plugin');
 const Order = require('../entities/purchaseOrder');
 const { getLoggedInUser } = require('../lib/helpers');
@@ -45,20 +46,56 @@ function resolveRequestOrigin(req) {
 
 const v1 = Router();
 
-v1.get('/health', (req, res) => {
+v1.get('/health', (_req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json({
-    ok: true,
-    apiVersion: 'v1',
-    service: 'ss-coding-plugin-store',
-    origin: resolveRequestOrigin(req),
-    authProvider: 'github',
-    githubOAuthConfigured: isGitHubConfigured(),
-    androidPackage: process.env.ANDROID_APP_PACKAGE || SS_CODING_PACKAGE,
-    apkDownloadUrl: process.env.SS_CODING_APK_URL || process.env.ANDROID_APK_URL || SS_CODING_DOWNLOAD_URL,
-    githubReleasesUrl: GITHUB_RELEASES_URL,
-    timestamp: new Date().toISOString(),
-  });
+  try {
+    const ping = db.prepare('SELECT 1 AS ok').get();
+    if (!ping || ping.ok !== 1) {
+      return res.status(503).json({
+        ok: false,
+        status: 'degraded',
+        apiVersion: 'v1',
+        service: 'ss-coding-plugin-store',
+        database: 'unavailable',
+        error: 'Database check failed.',
+        timestamp: new Date().toISOString(),
+      });
+    }
+
+    let publishedPlugins = null;
+    try {
+      const row = db.prepare('SELECT COUNT(*) AS count FROM plugin WHERE status = 1').get();
+      publishedPlugins = Number(row?.count ?? 0);
+    } catch {
+      publishedPlugins = null;
+    }
+
+    return res.json({
+      ok: true,
+      status: 'ok',
+      apiVersion: 'v1',
+      service: 'ss-coding-plugin-store',
+      database: 'connected',
+      publishedPlugins,
+      origin: resolveRequestOrigin(_req),
+      authProvider: 'github',
+      githubOAuthConfigured: isGitHubConfigured(),
+      androidPackage: process.env.ANDROID_APP_PACKAGE || SS_CODING_PACKAGE,
+      apkDownloadUrl: process.env.SS_CODING_APK_URL || process.env.ANDROID_APK_URL || SS_CODING_DOWNLOAD_URL,
+      githubReleasesUrl: GITHUB_RELEASES_URL,
+      timestamp: new Date().toISOString(),
+    });
+  } catch {
+    return res.status(503).json({
+      ok: false,
+      status: 'degraded',
+      apiVersion: 'v1',
+      service: 'ss-coding-plugin-store',
+      database: 'unavailable',
+      error: 'Critical database dependency unavailable.',
+      timestamp: new Date().toISOString(),
+    });
+  }
 });
 
 v1.get('/app/install-info/:id', async (req, res) => {
