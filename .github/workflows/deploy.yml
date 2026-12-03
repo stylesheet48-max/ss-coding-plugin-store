@@ -30,6 +30,11 @@ jobs:
         run: npm run build
 
       - name: Run unit test suite
+        env:
+          PASSWORD_SALT: ci-test-salt
+          ADMIN_NAME: CI Admin
+          ADMIN_EMAIL: ci-admin@sscoding.test
+          ADMIN_PASSWORD: ci-test-password
         run: npx vitest run --maxWorkers=4 --testTimeout=30000
 
   deploy:

@@ -38,6 +38,7 @@ describe('Acode Plugin Import & Conversion Studio', () => {
     tmpWorkspace = fs.mkdtempSync(path.join(os.tmpdir(), 'sscoding-studio-test-'));
     vi.stubEnv('IMPORT_STUDIO_WORKSPACE', tmpWorkspace);
     store.ensureSchema(db);
+    db.prepare(`INSERT OR IGNORE INTO "user" (id, name, email, password, role, primary_auth) VALUES (1, 'Admin', 'admin@sscoding.test', '!', 'admin', 'github')`).run();
     db.exec('DELETE FROM acode_import_log; DELETE FROM acode_import_job; DELETE FROM acode_import_plugin;');
   });
 

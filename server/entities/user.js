@@ -74,6 +74,9 @@ class User extends Entity {
   }
 
   async init() {
+    if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD) {
+      return;
+    }
     // This runs before additive migrations, so avoid projecting new columns here.
     const admin = await this.count([this.EMAIL, process.env.ADMIN_EMAIL]);
     if (!admin) {
