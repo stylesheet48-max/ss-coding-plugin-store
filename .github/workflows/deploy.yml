@@ -99,7 +99,8 @@ jobs:
                   return None
 
           def req(path, method="GET", body=None, headers=None, follow=True):
-              hdrs = dict(headers or {})
+              hdrs = {"User-Agent": "SS-Coding-Android/1.13.5 (Integration-SmokeCheck)"}
+              hdrs.update(headers or {})
               data = None
               if body is not None:
                   hdrs.setdefault("Content-Type", "application/json")
